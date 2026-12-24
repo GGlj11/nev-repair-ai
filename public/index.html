@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#12161c" />
   <meta name="description" content="新能源汽车维修案例库与智能诊断辅助：比亚迪诊断仪拓扑图交互、数据流录入、AI 综合分析、高压安全清单。" />
   <title>新能源维修案例库 · 智能诊断助手</title>
-  <link rel="stylesheet" href="style.css?v=20261224d" />
+  <link rel="stylesheet" href="style.css?v=20261224e" />
 </head>
 <body>
 
@@ -227,7 +227,7 @@
         <div class="flow-rows" id="manualFlowRows"></div>
         <details class="paste-box">
           <summary>粘贴多行文本并解析</summary>
-          <textarea id="manualFlowPaste" rows="5" placeholder="每行一条，支持竖线/逗号/制表符：&#10;OBC|CP 电压|6.0|V|握手正常&#10;BMS|压差|380|mV|偏大&#10;VCU,充电允许标志位,允许,,&#10;也支持简写：BMS 压差=380mV"></textarea>
+          <textarea id="manualFlowPaste" rows="5" placeholder="每行一条，支持竖线/逗号/制表符：&#10;OBC|CP 电压|6.0|V|插枪前 9V 握手后约 6V|握手正常&#10;BMS|压差|380|mV|<50mV 良好，>150mV 异常|偏大&#10;VCU,充电允许标志位,允许,,插枪充电时允许,&#10;也支持简写：BMS 压差=380mV"></textarea>
           <div class="row-actions">
             <button class="btn btn-line btn-sm" id="btnParsePaste" type="button">解析并添加</button>
             <button class="btn btn-line btn-sm" id="btnPasteDemo" type="button">填入示例格式</button>
@@ -615,6 +615,6 @@
 
 <div id="toast" class="toast"></div>
 
-<script src="app.js?v=20261224d"></script>
+<script src="app.js?v=20261224e"></script>
 </body>
 </html>

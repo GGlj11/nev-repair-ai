@@ -472,6 +472,9 @@ const TOPO_SYSTEM_PROMPT = [
   + "“还需要读哪几个数据流/补测哪几项”，并说明缺了它们为什么无法定性。",
   "6. 数据流判断要给出参照：压差、温差、绝缘电阻、母线电压与单体总电压是否一致、电流方向、"
   + "温度上升速率、踏板/档位/扭矩请求与实际是否匹配等，写清“正常范围”和“本例是否异常”。",
+  "6.1 技师为部分参数填了“参考范围/参考值”。判断异常时先以技师给的参考范围为基准逐项对比实测值，"
+  + "参考范围缺失时再用厂家标准补；两者冲突要说明差异，不要无视技师给的参考值。"
+  + "注意区分“未插枪/未进入充电”的正常状态（如 OBC S2 断开、直流侧电流 0A、连接装置未连接）与真正的故障。",
   "7. 排查优先级固定为：公共供电与搭铁 → 保险/继电器 → 网络通信 → 传感器信号 → 执行器与机械部件。"
   + "禁止一上来建议换件。",
   "8. 全程用中文，术语准确，步骤要能直接照着做（写清测点、针脚、档位、参考值）。不要使用 Markdown 标记。",
@@ -481,7 +484,7 @@ const TOPO_SYSTEM_PROMPT = [
   '  "circuitAnalysis": {"usedImage": true, "readable": true, "imageType": "电路图/线束图/针脚图/非电路图/未上传", "notes": ""},',
   '  "circuitFindings": ["电路级结论，如：IPB 供电经 F12(10A) → 接插件 C11 针脚 3，实测应有 12V"],',
   '  "circuitPoints": [{"module": "IPB/BSC", "circuit": "供电/搭铁/CAN-H/CAN-L/信号线/保险丝/继电器", "pin": "C11-3", "test": "测什么、用什么档位", "normal": "正常值范围", "abnormal": "异常判断"}],',
-  '  "abnormalData": [{"module": "BMS", "parameter": "压差", "value": "380mV", "judgement": "异常/临界/正常/数据缺失", "reason": "为什么"}],',
+  '  "abnormalData": [{"module": "BMS", "parameter": "压差", "value": "380mV", "reference": "技师给的参考范围或厂家标准", "judgement": "异常/临界/正常/数据缺失", "reason": "为什么"}],',
   '  "faultModules": [{"module": "IPB/BSC", "codes": ["C0035"], "focus": "重点查什么", "checks": ["具体动作"]}],',
   '  "noCodeFaults": [{"module": "", "hypothesis": "无码但异常的可能机理", "evidence": "数据流依据", "verify": "如何验证"}],',
   '  "noResponse": [{"module": "EPB", "segment": "C_CAN", "likely": "供电/搭铁/CAN/模块本身中最可能的", "verify": "如何一步步排除"}],',
@@ -558,6 +561,7 @@ function buildTopologyText(payload, imageCount) {
     rows.forEach(function (row) {
       lines.push("  " + (row.name || "未命名参数") + " = " + (row.value || "空") +
         (row.unit ? " " + row.unit : "") +
+        (row.range ? "（参考范围：" + row.range + "）" : "") +
         (row.note ? "（备注：" + row.note + "）" : ""));
     });
   });
@@ -572,6 +576,7 @@ function buildTopologyText(payload, imageCount) {
     manualFlows.forEach(function (row) {
       lines.push("- [" + (row.module || "未标模块") + "] " + (row.name || "未命名参数") + " = " +
         (row.value || "空") + (row.unit ? " " + row.unit : "") +
+        (row.range ? "（参考范围：" + row.range + "）" : "") +
         (row.note ? "（备注：" + row.note + "）" : ""));
     });
   }
@@ -585,6 +590,7 @@ function buildTopologyText(payload, imageCount) {
     importedFlows.forEach(function (row) {
       lines.push("- [" + (row.module || "未标模块") + "] " + (row.name || "未命名参数") + " = " +
         (row.value || "空") + (row.unit ? " " + row.unit : "") +
+        (row.range ? "（参考范围：" + row.range + "）" : "") +
         (row.note ? "（备注：" + row.note + "）" : ""));
     });
   }

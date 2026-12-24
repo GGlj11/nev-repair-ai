@@ -10,10 +10,30 @@
     "note": "EV (2021款) 比亚迪秦PLUS，诊断仪自动扫描拓扑"
   },
   "legend": [
-    { "key": "normal", "label": "正常", "color": "#35c46a", "desc": "通信正常，无故障码" },
-    { "key": "fault", "label": "有故障", "color": "#ff8c28", "desc": "模块内存储故障码，角标为故障数量" },
-    { "key": "noresp", "label": "无应答", "color": "#3a3f47", "desc": "整车网络里点不到，多为供电/搭铁/CAN/模块本身" },
-    { "key": "unscanned", "label": "未扫描", "color": "#8b949e", "desc": "本次扫描未覆盖，可能是配置或扫描条件不满足" }
+    {
+      "key": "normal",
+      "label": "正常",
+      "color": "#35c46a",
+      "desc": "通信正常，无故障码"
+    },
+    {
+      "key": "fault",
+      "label": "有故障",
+      "color": "#ff8c28",
+      "desc": "模块内存储故障码，角标为故障数量"
+    },
+    {
+      "key": "noresp",
+      "label": "无应答",
+      "color": "#3a3f47",
+      "desc": "整车网络里点不到，多为供电/搭铁/CAN/模块本身"
+    },
+    {
+      "key": "unscanned",
+      "label": "未扫描",
+      "color": "#8b949e",
+      "desc": "本次扫描未覆盖，可能是配置或扫描条件不满足"
+    }
   ],
   "segments": [
     {
@@ -21,12 +41,42 @@
       "name": "IA_CAN",
       "role": "仪表 / 信息娱乐",
       "nodes": [
-        { "id": "media", "name": "Media", "status": "normal", "faultCount": 0 },
-        { "id": "herm", "name": "HERM", "status": "normal", "faultCount": 0 },
-        { "id": "ins", "name": "INS", "status": "noresp", "faultCount": 0 },
-        { "id": "ins_soc", "name": "INS_SOC", "status": "noresp", "faultCount": 0 },
-        { "id": "accm", "name": "ACCM", "status": "normal", "faultCount": 0 },
-        { "id": "padholder", "name": "PadHolder", "status": "normal", "faultCount": 0 }
+        {
+          "id": "media",
+          "name": "Media",
+          "status": "normal",
+          "faultCount": 0
+        },
+        {
+          "id": "herm",
+          "name": "HERM",
+          "status": "normal",
+          "faultCount": 0
+        },
+        {
+          "id": "ins",
+          "name": "INS",
+          "status": "noresp",
+          "faultCount": 0
+        },
+        {
+          "id": "ins_soc",
+          "name": "INS_SOC",
+          "status": "noresp",
+          "faultCount": 0
+        },
+        {
+          "id": "accm",
+          "name": "ACCM",
+          "status": "normal",
+          "faultCount": 0
+        },
+        {
+          "id": "padholder",
+          "name": "PadHolder",
+          "status": "normal",
+          "faultCount": 0
+        }
       ]
     },
     {
@@ -34,16 +84,66 @@
       "name": "E_CAN",
       "role": "动力电控",
       "nodes": [
-        { "id": "vcu", "name": "VCU", "status": "normal", "faultCount": 0 },
-        { "id": "bms", "name": "BMS", "status": "normal", "faultCount": 0 },
-        { "id": "obc", "name": "OBC", "status": "normal", "faultCount": 0 },
-        { "id": "dc_dc", "name": "DC_DC", "status": "normal", "faultCount": 0 },
-        { "id": "fmcu", "name": "FMCU", "status": "normal", "faultCount": 0 },
-        { "id": "cdu", "name": "CDU", "status": "normal", "faultCount": 0 },
-        { "id": "dmcu", "name": "DMCU", "status": "fault", "faultCount": 2 },
-        { "id": "fmcu2", "name": "FMCU2", "status": "noresp", "faultCount": 0 },
-        { "id": "dcvdm", "name": "DCVDM", "status": "noresp", "faultCount": 0 },
-        { "id": "edcm", "name": "EDCM", "status": "noresp", "faultCount": 0 }
+        {
+          "id": "vcu",
+          "name": "VCU",
+          "status": "normal",
+          "faultCount": 0
+        },
+        {
+          "id": "bms",
+          "name": "BMS",
+          "status": "normal",
+          "faultCount": 0
+        },
+        {
+          "id": "obc",
+          "name": "OBC",
+          "status": "normal",
+          "faultCount": 0
+        },
+        {
+          "id": "dc_dc",
+          "name": "DC_DC",
+          "status": "normal",
+          "faultCount": 0
+        },
+        {
+          "id": "fmcu",
+          "name": "FMCU",
+          "status": "normal",
+          "faultCount": 0
+        },
+        {
+          "id": "cdu",
+          "name": "CDU",
+          "status": "normal",
+          "faultCount": 0
+        },
+        {
+          "id": "dmcu",
+          "name": "DMCU",
+          "status": "fault",
+          "faultCount": 2
+        },
+        {
+          "id": "fmcu2",
+          "name": "FMCU2",
+          "status": "noresp",
+          "faultCount": 0
+        },
+        {
+          "id": "dcvdm",
+          "name": "DCVDM",
+          "status": "noresp",
+          "faultCount": 0
+        },
+        {
+          "id": "edcm",
+          "name": "EDCM",
+          "status": "noresp",
+          "faultCount": 0
+        }
       ]
     },
     {
@@ -51,12 +151,42 @@
       "name": "LIN",
       "role": "子网 / 执行器",
       "nodes": [
-        { "id": "bh", "name": "BH", "status": "normal", "faultCount": 0 },
-        { "id": "scpa", "name": "SCPA", "status": "normal", "faultCount": 0 },
-        { "id": "wct", "name": "WCT", "status": "normal", "faultCount": 0 },
-        { "id": "csw", "name": "CSW", "status": "normal", "faultCount": 0 },
-        { "id": "srm", "name": "SRM", "status": "normal", "faultCount": 0 },
-        { "id": "sws", "name": "SWS", "status": "unscanned", "faultCount": 0 }
+        {
+          "id": "bh",
+          "name": "BH",
+          "status": "normal",
+          "faultCount": 0
+        },
+        {
+          "id": "scpa",
+          "name": "SCPA",
+          "status": "normal",
+          "faultCount": 0
+        },
+        {
+          "id": "wct",
+          "name": "WCT",
+          "status": "normal",
+          "faultCount": 0
+        },
+        {
+          "id": "csw",
+          "name": "CSW",
+          "status": "normal",
+          "faultCount": 0
+        },
+        {
+          "id": "srm",
+          "name": "SRM",
+          "status": "normal",
+          "faultCount": 0
+        },
+        {
+          "id": "sws",
+          "name": "SWS",
+          "status": "unscanned",
+          "faultCount": 0
+        }
       ]
     },
     {
@@ -64,7 +194,12 @@
       "name": "PVT_CAN",
       "role": "高压附件",
       "nodes": [
-        { "id": "ptc", "name": "PTC", "status": "normal", "faultCount": 0 }
+        {
+          "id": "ptc",
+          "name": "PTC",
+          "status": "normal",
+          "faultCount": 0
+        }
       ]
     },
     {
@@ -72,16 +207,66 @@
       "name": "B_CAN",
       "role": "车身",
       "nodes": [
-        { "id": "bcm_a", "name": "BCM_A", "status": "normal", "faultCount": 0 },
-        { "id": "r2_bcm", "name": "R2_BCM", "status": "normal", "faultCount": 0 },
-        { "id": "la_bcm", "name": "LA_BCM", "status": "normal", "faultCount": 0 },
-        { "id": "abt_bcm", "name": "ABT_BCM", "status": "unscanned", "faultCount": 0 },
-        { "id": "pdc", "name": "PDC", "status": "unscanned", "faultCount": 0 },
-        { "id": "basu", "name": "BASU", "status": "unscanned", "faultCount": 0 },
-        { "id": "mds", "name": "MDS", "status": "unscanned", "faultCount": 0 },
-        { "id": "lbms", "name": "LBM/S", "status": "noresp", "faultCount": 0 },
-        { "id": "pim25", "name": "PIM2.5", "status": "noresp", "faultCount": 0 },
-        { "id": "mpc", "name": "MPC", "status": "unscanned", "faultCount": 0 }
+        {
+          "id": "bcm_a",
+          "name": "BCM_A",
+          "status": "normal",
+          "faultCount": 0
+        },
+        {
+          "id": "r2_bcm",
+          "name": "R2_BCM",
+          "status": "normal",
+          "faultCount": 0
+        },
+        {
+          "id": "la_bcm",
+          "name": "LA_BCM",
+          "status": "normal",
+          "faultCount": 0
+        },
+        {
+          "id": "abt_bcm",
+          "name": "ABT_BCM",
+          "status": "unscanned",
+          "faultCount": 0
+        },
+        {
+          "id": "pdc",
+          "name": "PDC",
+          "status": "unscanned",
+          "faultCount": 0
+        },
+        {
+          "id": "basu",
+          "name": "BASU",
+          "status": "unscanned",
+          "faultCount": 0
+        },
+        {
+          "id": "mds",
+          "name": "MDS",
+          "status": "unscanned",
+          "faultCount": 0
+        },
+        {
+          "id": "lbms",
+          "name": "LBM/S",
+          "status": "noresp",
+          "faultCount": 0
+        },
+        {
+          "id": "pim25",
+          "name": "PIM2.5",
+          "status": "noresp",
+          "faultCount": 0
+        },
+        {
+          "id": "mpc",
+          "name": "MPC",
+          "status": "unscanned",
+          "faultCount": 0
+        }
       ]
     },
     {
@@ -89,13 +274,48 @@
       "name": "C_CAN",
       "role": "底盘",
       "nodes": [
-        { "id": "ipb_bsc", "name": "IPB/BSC", "status": "fault", "faultCount": 1 },
-        { "id": "epb", "name": "EPB", "status": "noresp", "faultCount": 0 },
-        { "id": "eps", "name": "EPS", "status": "normal", "faultCount": 0 },
-        { "id": "srs", "name": "SRS", "status": "normal", "faultCount": 0 },
-        { "id": "sec", "name": "SEC", "status": "normal", "faultCount": 0 },
-        { "id": "secu_d", "name": "SECU_D", "status": "unscanned", "faultCount": 0 },
-        { "id": "secu_rl", "name": "SECU_RL", "status": "unscanned", "faultCount": 0 }
+        {
+          "id": "ipb_bsc",
+          "name": "IPB/BSC",
+          "status": "fault",
+          "faultCount": 1
+        },
+        {
+          "id": "epb",
+          "name": "EPB",
+          "status": "noresp",
+          "faultCount": 0
+        },
+        {
+          "id": "eps",
+          "name": "EPS",
+          "status": "normal",
+          "faultCount": 0
+        },
+        {
+          "id": "srs",
+          "name": "SRS",
+          "status": "normal",
+          "faultCount": 0
+        },
+        {
+          "id": "sec",
+          "name": "SEC",
+          "status": "normal",
+          "faultCount": 0
+        },
+        {
+          "id": "secu_d",
+          "name": "SECU_D",
+          "status": "unscanned",
+          "faultCount": 0
+        },
+        {
+          "id": "secu_rl",
+          "name": "SECU_RL",
+          "status": "unscanned",
+          "faultCount": 0
+        }
       ]
     },
     {
@@ -103,164 +323,1142 @@
       "name": "BSD_CAN",
       "role": "盲区 / 雷达",
       "nodes": [
-        { "id": "bsd", "name": "BSD", "status": "unscanned", "faultCount": 0 },
-        { "id": "bsd_r", "name": "BSD_R", "status": "unscanned", "faultCount": 0 },
-        { "id": "fmrr", "name": "FMRR", "status": "unscanned", "faultCount": 0 },
-        { "id": "rral", "name": "RRAL", "status": "unscanned", "faultCount": 0 },
-        { "id": "rlal", "name": "RLAL", "status": "unscanned", "faultCount": 0 },
-        { "id": "rfalr", "name": "RFALR", "status": "unscanned", "faultCount": 0 },
-        { "id": "lfalr", "name": "LFALR", "status": "unscanned", "faultCount": 0 },
-        { "id": "lfal", "name": "LFAL", "status": "unscanned", "faultCount": 0 }
+        {
+          "id": "bsd",
+          "name": "BSD",
+          "status": "unscanned",
+          "faultCount": 0
+        },
+        {
+          "id": "bsd_r",
+          "name": "BSD_R",
+          "status": "unscanned",
+          "faultCount": 0
+        },
+        {
+          "id": "fmrr",
+          "name": "FMRR",
+          "status": "unscanned",
+          "faultCount": 0
+        },
+        {
+          "id": "rral",
+          "name": "RRAL",
+          "status": "unscanned",
+          "faultCount": 0
+        },
+        {
+          "id": "rlal",
+          "name": "RLAL",
+          "status": "unscanned",
+          "faultCount": 0
+        },
+        {
+          "id": "rfalr",
+          "name": "RFALR",
+          "status": "unscanned",
+          "faultCount": 0
+        },
+        {
+          "id": "lfalr",
+          "name": "LFALR",
+          "status": "unscanned",
+          "faultCount": 0
+        },
+        {
+          "id": "lfal",
+          "name": "LFAL",
+          "status": "unscanned",
+          "faultCount": 0
+        }
       ]
     }
   ],
   "flowTemplates": {
     "BMS": [
-      { "name": "总电压", "value": "", "unit": "V", "note": "静置一般在 380~400V" },
-      { "name": "总电流", "value": "", "unit": "A", "note": "放电为正，充电为负" },
-      { "name": "SOC", "value": "", "unit": "%", "note": "" },
-      { "name": "单体最高电压", "value": "", "unit": "V", "note": "" },
-      { "name": "单体最低电压", "value": "", "unit": "V", "note": "" },
-      { "name": "压差", "value": "", "unit": "mV", "note": "大于 150mV 需关注" },
-      { "name": "最高温度", "value": "", "unit": "℃", "note": "" },
-      { "name": "最低温度", "value": "", "unit": "℃", "note": "" },
-      { "name": "绝缘电阻", "value": "", "unit": "kΩ", "note": "按厂家标准，一般 >500Ω/V" },
-      { "name": "主正继电器请求", "value": "", "unit": "", "note": "闭合 / 断开" },
-      { "name": "主正继电器实际", "value": "", "unit": "", "note": "与请求是否一致" },
-      { "name": "主负继电器请求", "value": "", "unit": "", "note": "闭合 / 断开" },
-      { "name": "主负继电器实际", "value": "", "unit": "", "note": "与请求是否一致" },
-      { "name": "充电允许状态", "value": "", "unit": "", "note": "允许 / 禁止" },
-      { "name": "充电电流", "value": "", "unit": "A", "note": "未充电应为 0" }
+      {
+        "name": "总电压",
+        "value": "",
+        "unit": "V",
+        "note": "静置一般在 380~400V",
+        "range": "约 300~420V（400V 平台，随 SOC 变化）"
+      },
+      {
+        "name": "总电流",
+        "value": "",
+        "unit": "A",
+        "note": "放电为正，充电为负",
+        "range": "放电 0~300A；充电 -50~0A"
+      },
+      {
+        "name": "SOC",
+        "value": "",
+        "unit": "%",
+        "note": "",
+        "range": "0~100%"
+      },
+      {
+        "name": "单体最高电压",
+        "value": "",
+        "unit": "V",
+        "note": "",
+        "range": "磷酸铁锂 3.0~3.65V（充满 3.65V）"
+      },
+      {
+        "name": "单体最低电压",
+        "value": "",
+        "unit": "V",
+        "note": "",
+        "range": "磷酸铁锂 3.0~3.65V（放空约 2.8V）"
+      },
+      {
+        "name": "压差",
+        "value": "",
+        "unit": "mV",
+        "note": "大于 150mV 需关注",
+        "range": "<50mV 良好；50~100mV 关注；>150mV 异常"
+      },
+      {
+        "name": "最高温度",
+        "value": "",
+        "unit": "℃",
+        "note": "",
+        "range": "-10~55℃，与最低温差 <10℃"
+      },
+      {
+        "name": "最低温度",
+        "value": "",
+        "unit": "℃",
+        "note": "",
+        "range": "-10~55℃，与最高温差 <10℃"
+      },
+      {
+        "name": "绝缘电阻",
+        "value": "",
+        "unit": "kΩ",
+        "note": "按厂家标准，一般 >500Ω/V",
+        "range": ">500Ω/V（400V 对应 >200kΩ），通常 >500kΩ"
+      },
+      {
+        "name": "主正继电器请求",
+        "value": "",
+        "unit": "",
+        "note": "闭合 / 断开",
+        "range": "充电时应为闭合请求"
+      },
+      {
+        "name": "主正继电器实际",
+        "value": "",
+        "unit": "",
+        "note": "与请求是否一致",
+        "range": "应与请求一致（闭合）"
+      },
+      {
+        "name": "主负继电器请求",
+        "value": "",
+        "unit": "",
+        "note": "闭合 / 断开",
+        "range": "充电时应为闭合请求"
+      },
+      {
+        "name": "主负继电器实际",
+        "value": "",
+        "unit": "",
+        "note": "与请求是否一致",
+        "range": "应与请求一致（闭合）"
+      },
+      {
+        "name": "充电允许状态",
+        "value": "",
+        "unit": "",
+        "note": "允许 / 禁止",
+        "range": "允许"
+      },
+      {
+        "name": "充电电流",
+        "value": "",
+        "unit": "A",
+        "note": "未充电应为 0",
+        "range": "未充电 0A；充电中随功率上升"
+      }
     ],
     "DMCU": [
-      { "name": "母线电压", "value": "", "unit": "V", "note": "" },
-      { "name": "母线电流", "value": "", "unit": "A", "note": "" },
-      { "name": "电机转速", "value": "", "unit": "rpm", "note": "" },
-      { "name": "电机温度", "value": "", "unit": "℃", "note": "" },
-      { "name": "控制器温度", "value": "", "unit": "℃", "note": "" },
-      { "name": "IGBT 温度", "value": "", "unit": "℃", "note": "偏高常见于冷却不足" }
+      {
+        "name": "母线电压",
+        "value": "",
+        "unit": "V",
+        "note": "",
+        "range": "随电池电压 300~420V"
+      },
+      {
+        "name": "母线电流",
+        "value": "",
+        "unit": "A",
+        "note": "",
+        "range": "怠速 0~20A，加速可达 200A 以上"
+      },
+      {
+        "name": "电机转速",
+        "value": "",
+        "unit": "rpm",
+        "note": "",
+        "range": "0~12000rpm，与车速匹配"
+      },
+      {
+        "name": "电机温度",
+        "value": "",
+        "unit": "℃",
+        "note": "",
+        "range": "一般 <90℃，告警约 120℃"
+      },
+      {
+        "name": "控制器温度",
+        "value": "",
+        "unit": "℃",
+        "note": "",
+        "range": "<85℃"
+      },
+      {
+        "name": "IGBT 温度",
+        "value": "",
+        "unit": "℃",
+        "note": "偏高常见于冷却不足",
+        "range": "<90℃，过高先查冷却"
+      }
     ],
     "VCU": [
-      { "name": "档位", "value": "", "unit": "", "note": "P/R/N/D" },
-      { "name": "加速踏板开度", "value": "", "unit": "%", "note": "" },
-      { "name": "制动踏板状态", "value": "", "unit": "", "note": "踩下 / 未踩下" },
-      { "name": "请求扭矩", "value": "", "unit": "N·m", "note": "" },
-      { "name": "实际扭矩", "value": "", "unit": "N·m", "note": "" },
-      { "name": "充电允许标志位", "value": "", "unit": "", "note": "允许 / 禁止" },
-      { "name": "充电请求状态", "value": "", "unit": "", "note": "有请求 / 无请求" }
+      {
+        "name": "档位",
+        "value": "",
+        "unit": "",
+        "note": "P/R/N/D",
+        "range": "P/R/N/D，与仪表一致"
+      },
+      {
+        "name": "加速踏板开度",
+        "value": "",
+        "unit": "%",
+        "note": "",
+        "range": "0~100%，双路信号应一致"
+      },
+      {
+        "name": "制动踏板状态",
+        "value": "",
+        "unit": "",
+        "note": "踩下 / 未踩下",
+        "range": "踩下 / 未踩下"
+      },
+      {
+        "name": "请求扭矩",
+        "value": "",
+        "unit": "N·m",
+        "note": "",
+        "range": "0~250N·m，随踏板变化"
+      },
+      {
+        "name": "实际扭矩",
+        "value": "",
+        "unit": "N·m",
+        "note": "",
+        "range": "与请求偏差 <10N·m"
+      },
+      {
+        "name": "充电允许标志位",
+        "value": "",
+        "unit": "",
+        "note": "允许 / 禁止",
+        "range": "插枪充电时应为允许"
+      },
+      {
+        "name": "充电请求状态",
+        "value": "",
+        "unit": "",
+        "note": "有请求 / 无请求",
+        "range": "插枪后应有请求"
+      }
     ],
     "IPB/BSC": [
-      { "name": "制动压力", "value": "", "unit": "bar", "note": "" },
-      { "name": "主缸压力", "value": "", "unit": "bar", "note": "" },
-      { "name": "左前轮速", "value": "", "unit": "km/h", "note": "四轮对比" },
-      { "name": "踏板行程", "value": "", "unit": "%", "note": "" },
-      { "name": "故障状态", "value": "", "unit": "", "note": "当前 / 历史" }
+      {
+        "name": "制动压力",
+        "value": "",
+        "unit": "bar",
+        "note": "",
+        "range": "0~150bar，随踩踏变化"
+      },
+      {
+        "name": "主缸压力",
+        "value": "",
+        "unit": "bar",
+        "note": "",
+        "range": "0~150bar，与踏板行程对应"
+      },
+      {
+        "name": "左前轮速",
+        "value": "",
+        "unit": "km/h",
+        "note": "四轮对比",
+        "range": "0~200km/h，四轮差 <2km/h"
+      },
+      {
+        "name": "踏板行程",
+        "value": "",
+        "unit": "%",
+        "note": "",
+        "range": "0~100%"
+      },
+      {
+        "name": "故障状态",
+        "value": "",
+        "unit": "",
+        "note": "当前 / 历史",
+        "range": "正常（无当前故障）"
+      }
     ],
     "OBC": [
-      { "name": "输入电压", "value": "", "unit": "V", "note": "交流 220V" },
-      { "name": "输入电流", "value": "", "unit": "A", "note": "" },
-      { "name": "输出电压", "value": "", "unit": "V", "note": "高压侧" },
-      { "name": "输出电流", "value": "", "unit": "A", "note": "" },
-      { "name": "工作状态", "value": "", "unit": "", "note": "待机 / 充电 / 故障" },
-      { "name": "温度", "value": "", "unit": "℃", "note": "" },
-      { "name": "CP 占空比", "value": "", "unit": "%", "note": "16A 枪约 26.7%，32A 枪约 53.3%" },
-      { "name": "CP 电压", "value": "", "unit": "V", "note": "插枪前 9V，握手后应拉低到 6V" },
-      { "name": "充电使能状态", "value": "", "unit": "", "note": "允许 / 禁止" },
-      { "name": "低压供电 12V", "value": "", "unit": "V", "note": "点火 ON 应为 12V" },
-      { "name": "搭铁压降", "value": "", "unit": "V", "note": "<0.2V" }
+      {
+        "name": "充放电系统工作状态",
+        "value": "",
+        "unit": "",
+        "range": "待机 / 初始化 / 充电中 / 放电中（充电时应进入充电中）",
+        "note": "随工况变化"
+      },
+      {
+        "name": "充放电系统故障状态",
+        "value": "",
+        "unit": "",
+        "range": "正常（无故障）",
+        "note": ""
+      },
+      {
+        "name": "充电连接装置连接状态",
+        "value": "",
+        "unit": "",
+        "range": "未插枪=未连接；插枪后=已连接",
+        "note": ""
+      },
+      {
+        "name": "DC通信故障",
+        "value": "",
+        "unit": "",
+        "range": "正常",
+        "note": ""
+      },
+      {
+        "name": "交流侧绝缘阻值",
+        "value": "",
+        "unit": "kΩ",
+        "range": ">100kΩ（或按标准 >500Ω/V），太低报绝缘故障",
+        "note": ""
+      },
+      {
+        "name": "交流漏电状态",
+        "value": "",
+        "unit": "",
+        "range": "不漏电",
+        "note": ""
+      },
+      {
+        "name": "工作状态（OBC）",
+        "value": "",
+        "unit": "",
+        "range": "未充电/待机 S2 断开；正常充电 S2 闭合",
+        "note": ""
+      },
+      {
+        "name": "故障状态（OBC）",
+        "value": "",
+        "unit": "",
+        "range": "正常 / 无故障",
+        "note": ""
+      },
+      {
+        "name": "交流侧电压",
+        "value": "",
+        "unit": "V",
+        "range": "0~300V，单相约 198~242V（220V±10%）",
+        "note": ""
+      },
+      {
+        "name": "交流侧电流",
+        "value": "",
+        "unit": "A",
+        "range": "0~32A，随充电功率上升",
+        "note": ""
+      },
+      {
+        "name": "直流侧电压",
+        "value": "",
+        "unit": "V",
+        "range": "0~1000V，本车约 300~400V 级，随电池电压变化",
+        "note": ""
+      },
+      {
+        "name": "直流侧电流",
+        "value": "",
+        "unit": "A",
+        "range": "-50~50A；未充电 0A，充电时随功率上升",
+        "note": ""
+      },
+      {
+        "name": "引导程序软件版本号/日期",
+        "value": "",
+        "unit": "",
+        "range": "版本信息，可正常读取",
+        "note": ""
+      },
+      {
+        "name": "CP 占空比",
+        "value": "",
+        "unit": "%",
+        "range": "16A 桩约 26.7%，32A 桩约 53.3%",
+        "note": ""
+      },
+      {
+        "name": "CP 电压",
+        "value": "",
+        "unit": "V",
+        "range": "插枪前 9V，握手后约 6V",
+        "note": ""
+      },
+      {
+        "name": "充电使能状态",
+        "value": "",
+        "unit": "",
+        "range": "允许",
+        "note": ""
+      },
+      {
+        "name": "低压供电 12V",
+        "value": "",
+        "unit": "V",
+        "range": "11.5~14V（约 12V）",
+        "note": ""
+      },
+      {
+        "name": "搭铁压降",
+        "value": "",
+        "unit": "V",
+        "range": "<0.1V（越小越好）",
+        "note": ""
+      },
+      {
+        "name": "温度",
+        "value": "",
+        "unit": "℃",
+        "range": "-10~65℃，大功率时上升",
+        "note": ""
+      }
     ],
     "DC_DC": [
-      { "name": "输入电压", "value": "", "unit": "V", "note": "高压侧" },
-      { "name": "输出电压", "value": "", "unit": "V", "note": "应为 13.8~14.4V" },
-      { "name": "输出电流", "value": "", "unit": "A", "note": "" },
-      { "name": "温度", "value": "", "unit": "℃", "note": "" },
-      { "name": "工作状态", "value": "", "unit": "", "note": "" }
+      {
+        "name": "输入电压",
+        "value": "",
+        "unit": "V",
+        "note": "高压侧",
+        "range": "300~420V"
+      },
+      {
+        "name": "输出电压",
+        "value": "",
+        "unit": "V",
+        "note": "应为 13.8~14.4V",
+        "range": "13.8~14.4V"
+      },
+      {
+        "name": "输出电流",
+        "value": "",
+        "unit": "A",
+        "note": "",
+        "range": "0~150A，随负载变化"
+      },
+      {
+        "name": "温度",
+        "value": "",
+        "unit": "℃",
+        "note": "",
+        "range": "<85℃"
+      },
+      {
+        "name": "工作状态",
+        "value": "",
+        "unit": "",
+        "note": "",
+        "range": "工作 / 待机"
+      }
     ],
     "PTC": [
-      { "name": "输入电压", "value": "", "unit": "V", "note": "" },
-      { "name": "输入电流", "value": "", "unit": "A", "note": "" },
-      { "name": "功率", "value": "", "unit": "kW", "note": "" },
-      { "name": "水温", "value": "", "unit": "℃", "note": "" },
-      { "name": "工作状态", "value": "", "unit": "", "note": "" }
+      {
+        "name": "输入电压",
+        "value": "",
+        "unit": "V",
+        "note": "",
+        "range": "300~420V"
+      },
+      {
+        "name": "输入电流",
+        "value": "",
+        "unit": "A",
+        "note": "",
+        "range": "0~15A"
+      },
+      {
+        "name": "功率",
+        "value": "",
+        "unit": "kW",
+        "note": "",
+        "range": "0~6kW"
+      },
+      {
+        "name": "水温",
+        "value": "",
+        "unit": "℃",
+        "note": "",
+        "range": "-10~60℃"
+      },
+      {
+        "name": "工作状态",
+        "value": "",
+        "unit": "",
+        "note": "",
+        "range": "加热 / 关闭"
+      }
     ],
     "EPB": [
-      { "name": "左后卡钳状态", "value": "", "unit": "", "note": "释放 / 夹紧" },
-      { "name": "右后卡钳状态", "value": "", "unit": "", "note": "" },
-      { "name": "电机电流", "value": "", "unit": "A", "note": "" },
-      { "name": "故障状态", "value": "", "unit": "", "note": "" }
+      {
+        "name": "左后卡钳状态",
+        "value": "",
+        "unit": "",
+        "note": "释放 / 夹紧",
+        "range": "释放 / 夹紧，与开关一致"
+      },
+      {
+        "name": "右后卡钳状态",
+        "value": "",
+        "unit": "",
+        "note": "",
+        "range": "释放 / 夹紧，与开关一致"
+      },
+      {
+        "name": "电机电流",
+        "value": "",
+        "unit": "A",
+        "note": "",
+        "range": "动作瞬间 0~15A，静止约 0A"
+      },
+      {
+        "name": "故障状态",
+        "value": "",
+        "unit": "",
+        "note": "",
+        "range": "正常"
+      }
     ],
     "default": [
-      { "name": "", "value": "", "unit": "", "note": "" }
+      {
+        "name": "",
+        "value": "",
+        "unit": "",
+        "range": "",
+        "note": ""
+      }
+    ],
+    "FMCU": [
+      {
+        "name": "母线电压",
+        "value": "",
+        "unit": "V",
+        "range": "300~420V",
+        "note": ""
+      },
+      {
+        "name": "三相电流",
+        "value": "",
+        "unit": "A",
+        "range": "0~300A",
+        "note": ""
+      },
+      {
+        "name": "电机转速",
+        "value": "",
+        "unit": "rpm",
+        "range": "0~12000rpm",
+        "note": ""
+      },
+      {
+        "name": "电机温度",
+        "value": "",
+        "unit": "℃",
+        "range": "一般 <120℃",
+        "note": ""
+      },
+      {
+        "name": "控制器温度",
+        "value": "",
+        "unit": "℃",
+        "range": "<85℃",
+        "note": ""
+      },
+      {
+        "name": "旋变信号",
+        "value": "",
+        "unit": "",
+        "range": "正常（无丢步/无跳变）",
+        "note": ""
+      }
+    ],
+    "CDU": [
+      {
+        "name": "输入高压",
+        "value": "",
+        "unit": "V",
+        "range": "300~420V",
+        "note": ""
+      },
+      {
+        "name": "输出电压",
+        "value": "",
+        "unit": "V",
+        "range": "13.8~14.4V",
+        "note": ""
+      },
+      {
+        "name": "OBC 输出功率",
+        "value": "",
+        "unit": "kW",
+        "range": "0~6.6kW",
+        "note": ""
+      },
+      {
+        "name": "温度",
+        "value": "",
+        "unit": "℃",
+        "range": "<85℃",
+        "note": ""
+      },
+      {
+        "name": "工作状态",
+        "value": "",
+        "unit": "",
+        "range": "工作 / 待机",
+        "note": ""
+      }
+    ],
+    "BCM_A": [
+      {
+        "name": "蓄电池电压",
+        "value": "",
+        "unit": "V",
+        "range": "12~14.4V",
+        "note": ""
+      },
+      {
+        "name": "车门状态",
+        "value": "",
+        "unit": "",
+        "range": "与实车一致",
+        "note": ""
+      },
+      {
+        "name": "灯光请求",
+        "value": "",
+        "unit": "",
+        "range": "与操作一致",
+        "note": ""
+      },
+      {
+        "name": "网络状态",
+        "value": "",
+        "unit": "",
+        "range": "正常（无丢帧）",
+        "note": ""
+      }
+    ],
+    "ACCM": [
+      {
+        "name": "高压输入",
+        "value": "",
+        "unit": "V",
+        "range": "300~420V",
+        "note": ""
+      },
+      {
+        "name": "压缩机转速",
+        "value": "",
+        "unit": "rpm",
+        "range": "0~8000rpm",
+        "note": ""
+      },
+      {
+        "name": "出风温度",
+        "value": "",
+        "unit": "℃",
+        "range": "制冷 0~10℃",
+        "note": ""
+      },
+      {
+        "name": "系统压力",
+        "value": "",
+        "unit": "MPa",
+        "range": "0.2~1.5MPa",
+        "note": ""
+      },
+      {
+        "name": "工作状态",
+        "value": "",
+        "unit": "",
+        "range": "制冷 / 制热 / 关闭",
+        "note": ""
+      }
     ]
   },
   "flowSamples": {
     "BMS": [
-      { "name": "总电压", "value": "396.2", "unit": "V", "note": "静置" },
-      { "name": "总电流", "value": "12.5", "unit": "A", "note": "开空调怠速" },
-      { "name": "SOC", "value": "62", "unit": "%", "note": "" },
-      { "name": "单体最高电压", "value": "4.105", "unit": "V", "note": "第 37 串" },
-      { "name": "单体最低电压", "value": "3.725", "unit": "V", "note": "第 38 串" },
-      { "name": "压差", "value": "380", "unit": "mV", "note": "明显偏大" },
-      { "name": "最高温度", "value": "32", "unit": "℃", "note": "" },
-      { "name": "最低温度", "value": "28", "unit": "℃", "note": "" },
-      { "name": "绝缘电阻", "value": "780", "unit": "kΩ", "note": "" },
-      { "name": "主正继电器请求", "value": "闭合", "unit": "", "note": "" },
-      { "name": "主正继电器实际", "value": "断开", "unit": "", "note": "与请求不一致" },
-      { "name": "主负继电器请求", "value": "闭合", "unit": "", "note": "" },
-      { "name": "主负继电器实际", "value": "闭合", "unit": "", "note": "" },
-      { "name": "充电允许状态", "value": "允许", "unit": "", "note": "" },
-      { "name": "充电电流", "value": "0", "unit": "A", "note": "" }
+      {
+        "name": "总电压",
+        "value": "396.2",
+        "unit": "V",
+        "note": "静置",
+        "range": "约 300~420V（400V 平台，随 SOC 变化）"
+      },
+      {
+        "name": "总电流",
+        "value": "12.5",
+        "unit": "A",
+        "note": "开空调怠速",
+        "range": "放电 0~300A；充电 -50~0A"
+      },
+      {
+        "name": "SOC",
+        "value": "62",
+        "unit": "%",
+        "note": "",
+        "range": "0~100%"
+      },
+      {
+        "name": "单体最高电压",
+        "value": "4.105",
+        "unit": "V",
+        "note": "第 37 串",
+        "range": "磷酸铁锂 3.0~3.65V（充满 3.65V）"
+      },
+      {
+        "name": "单体最低电压",
+        "value": "3.725",
+        "unit": "V",
+        "note": "第 38 串",
+        "range": "磷酸铁锂 3.0~3.65V（放空约 2.8V）"
+      },
+      {
+        "name": "压差",
+        "value": "380",
+        "unit": "mV",
+        "note": "明显偏大",
+        "range": "<50mV 良好；50~100mV 关注；>150mV 异常"
+      },
+      {
+        "name": "最高温度",
+        "value": "32",
+        "unit": "℃",
+        "note": "",
+        "range": "-10~55℃，与最低温差 <10℃"
+      },
+      {
+        "name": "最低温度",
+        "value": "28",
+        "unit": "℃",
+        "note": "",
+        "range": "-10~55℃，与最高温差 <10℃"
+      },
+      {
+        "name": "绝缘电阻",
+        "value": "780",
+        "unit": "kΩ",
+        "note": "",
+        "range": ">500Ω/V（400V 对应 >200kΩ），通常 >500kΩ"
+      },
+      {
+        "name": "主正继电器请求",
+        "value": "闭合",
+        "unit": "",
+        "note": "",
+        "range": "充电时应为闭合请求"
+      },
+      {
+        "name": "主正继电器实际",
+        "value": "断开",
+        "unit": "",
+        "note": "与请求不一致",
+        "range": "应与请求一致（闭合）"
+      },
+      {
+        "name": "主负继电器请求",
+        "value": "闭合",
+        "unit": "",
+        "note": "",
+        "range": "充电时应为闭合请求"
+      },
+      {
+        "name": "主负继电器实际",
+        "value": "闭合",
+        "unit": "",
+        "note": "",
+        "range": "应与请求一致（闭合）"
+      },
+      {
+        "name": "充电允许状态",
+        "value": "允许",
+        "unit": "",
+        "note": "",
+        "range": "允许"
+      },
+      {
+        "name": "充电电流",
+        "value": "0",
+        "unit": "A",
+        "note": "",
+        "range": "未充电 0A；充电中随功率上升"
+      }
     ],
     "DMCU": [
-      { "name": "母线电压", "value": "395.8", "unit": "V", "note": "" },
-      { "name": "母线电流", "value": "85", "unit": "A", "note": "" },
-      { "name": "电机转速", "value": "3200", "unit": "rpm", "note": "" },
-      { "name": "电机温度", "value": "78", "unit": "℃", "note": "" },
-      { "name": "控制器温度", "value": "65", "unit": "℃", "note": "" },
-      { "name": "IGBT 温度", "value": "88", "unit": "℃", "note": "偏高" }
+      {
+        "name": "母线电压",
+        "value": "395.8",
+        "unit": "V",
+        "note": "",
+        "range": "随电池电压 300~420V"
+      },
+      {
+        "name": "母线电流",
+        "value": "85",
+        "unit": "A",
+        "note": "",
+        "range": "怠速 0~20A，加速可达 200A 以上"
+      },
+      {
+        "name": "电机转速",
+        "value": "3200",
+        "unit": "rpm",
+        "note": "",
+        "range": "0~12000rpm，与车速匹配"
+      },
+      {
+        "name": "电机温度",
+        "value": "78",
+        "unit": "℃",
+        "note": "",
+        "range": "一般 <90℃，告警约 120℃"
+      },
+      {
+        "name": "控制器温度",
+        "value": "65",
+        "unit": "℃",
+        "note": "",
+        "range": "<85℃"
+      },
+      {
+        "name": "IGBT 温度",
+        "value": "88",
+        "unit": "℃",
+        "note": "偏高",
+        "range": "<90℃，过高先查冷却"
+      }
     ],
     "VCU": [
-      { "name": "档位", "value": "D", "unit": "", "note": "" },
-      { "name": "加速踏板开度", "value": "32", "unit": "%", "note": "" },
-      { "name": "制动踏板状态", "value": "未踩下", "unit": "", "note": "" },
-      { "name": "请求扭矩", "value": "90", "unit": "N·m", "note": "" },
-      { "name": "实际扭矩", "value": "86", "unit": "N·m", "note": "略滞后" },
-      { "name": "充电允许标志位", "value": "允许", "unit": "", "note": "" },
-      { "name": "充电请求状态", "value": "有请求", "unit": "", "note": "" }
+      {
+        "name": "档位",
+        "value": "D",
+        "unit": "",
+        "note": "",
+        "range": "P/R/N/D，与仪表一致"
+      },
+      {
+        "name": "加速踏板开度",
+        "value": "32",
+        "unit": "%",
+        "note": "",
+        "range": "0~100%，双路信号应一致"
+      },
+      {
+        "name": "制动踏板状态",
+        "value": "未踩下",
+        "unit": "",
+        "note": "",
+        "range": "踩下 / 未踩下"
+      },
+      {
+        "name": "请求扭矩",
+        "value": "90",
+        "unit": "N·m",
+        "note": "",
+        "range": "0~250N·m，随踏板变化"
+      },
+      {
+        "name": "实际扭矩",
+        "value": "86",
+        "unit": "N·m",
+        "note": "略滞后",
+        "range": "与请求偏差 <10N·m"
+      },
+      {
+        "name": "充电允许标志位",
+        "value": "允许",
+        "unit": "",
+        "note": "",
+        "range": "插枪充电时应为允许"
+      },
+      {
+        "name": "充电请求状态",
+        "value": "有请求",
+        "unit": "",
+        "note": "",
+        "range": "插枪后应有请求"
+      }
     ],
     "IPB/BSC": [
-      { "name": "制动压力", "value": "0", "unit": "bar", "note": "未踩制动" },
-      { "name": "主缸压力", "value": "0", "unit": "bar", "note": "" },
-      { "name": "左前轮速", "value": "0", "unit": "km/h", "note": "与其余三轮一致" },
-      { "name": "踏板行程", "value": "0", "unit": "%", "note": "" },
-      { "name": "故障状态", "value": "历史 C0035", "unit": "", "note": "已清码" }
+      {
+        "name": "制动压力",
+        "value": "0",
+        "unit": "bar",
+        "note": "未踩制动",
+        "range": "0~150bar，随踩踏变化"
+      },
+      {
+        "name": "主缸压力",
+        "value": "0",
+        "unit": "bar",
+        "note": "",
+        "range": "0~150bar，与踏板行程对应"
+      },
+      {
+        "name": "左前轮速",
+        "value": "0",
+        "unit": "km/h",
+        "note": "与其余三轮一致",
+        "range": "0~200km/h，四轮差 <2km/h"
+      },
+      {
+        "name": "踏板行程",
+        "value": "0",
+        "unit": "%",
+        "note": "",
+        "range": "0~100%"
+      },
+      {
+        "name": "故障状态",
+        "value": "历史 C0035",
+        "unit": "",
+        "note": "已清码",
+        "range": "正常（无当前故障）"
+      }
     ],
     "OBC": [
-      { "name": "输入电压", "value": "220", "unit": "V", "note": "插枪后实测" },
-      { "name": "输入电流", "value": "0.3", "unit": "A", "note": "几乎无功率输入" },
-      { "name": "输出电压", "value": "0", "unit": "V", "note": "无直流输出" },
-      { "name": "输出电流", "value": "0", "unit": "A", "note": "" },
-      { "name": "工作状态", "value": "待机", "unit": "", "note": "已插枪未充电" },
-      { "name": "温度", "value": "32", "unit": "℃", "note": "" },
-      { "name": "CP 占空比", "value": "26.7", "unit": "%", "note": "16A 桩" },
-      { "name": "CP 电压", "value": "6.0", "unit": "V", "note": "已拉低，握手正常" },
-      { "name": "充电使能状态", "value": "允许", "unit": "", "note": "" },
-      { "name": "低压供电 12V", "value": "12.1", "unit": "V", "note": "" },
-      { "name": "搭铁压降", "value": "0.05", "unit": "V", "note": "" }
+      {
+        "name": "充放电系统工作状态",
+        "value": "初始化状态",
+        "unit": "",
+        "range": "待机 / 初始化 / 充电中 / 放电中（充电时应进入充电中）",
+        "note": "实拍：未进入充电"
+      },
+      {
+        "name": "充放电系统故障状态",
+        "value": "正常",
+        "unit": "",
+        "range": "正常（无故障）",
+        "note": ""
+      },
+      {
+        "name": "充电连接装置连接状态",
+        "value": "未连接",
+        "unit": "",
+        "range": "未插枪=未连接；插枪后=已连接",
+        "note": "实拍：诊断时未插枪"
+      },
+      {
+        "name": "DC通信故障",
+        "value": "正常",
+        "unit": "",
+        "range": "正常",
+        "note": ""
+      },
+      {
+        "name": "交流侧绝缘阻值",
+        "value": "大于254",
+        "unit": "kΩ",
+        "range": ">100kΩ（或按标准 >500Ω/V），太低报绝缘故障",
+        "note": ""
+      },
+      {
+        "name": "交流漏电状态",
+        "value": "不漏电",
+        "unit": "",
+        "range": "不漏电",
+        "note": ""
+      },
+      {
+        "name": "工作状态（OBC）",
+        "value": "S2断开",
+        "unit": "",
+        "range": "未充电/待机 S2 断开；正常充电 S2 闭合",
+        "note": "正常充电应为 S2 闭合"
+      },
+      {
+        "name": "故障状态（OBC）",
+        "value": "正常",
+        "unit": "",
+        "range": "正常 / 无故障",
+        "note": ""
+      },
+      {
+        "name": "交流侧电压",
+        "value": "235",
+        "unit": "V",
+        "range": "0~300V，单相约 198~242V（220V±10%）",
+        "note": ""
+      },
+      {
+        "name": "交流侧电流",
+        "value": "0",
+        "unit": "A",
+        "range": "0~32A，随充电功率上升",
+        "note": "未插枪，无输入电流"
+      },
+      {
+        "name": "直流侧电压",
+        "value": "362",
+        "unit": "V",
+        "range": "0~1000V，本车约 300~400V 级",
+        "note": "电池电压正常"
+      },
+      {
+        "name": "直流侧电流",
+        "value": "0",
+        "unit": "A",
+        "range": "-50~50A；未充电 0A，充电时随功率上升",
+        "note": "未充电，正常为 0A"
+      },
+      {
+        "name": "引导程序软件版本号/日期",
+        "value": "2021年49周00",
+        "unit": "",
+        "range": "版本信息，可正常读取",
+        "note": ""
+      },
+      {
+        "name": "CP 占空比",
+        "value": "0",
+        "unit": "%",
+        "range": "16A 桩约 26.7%，32A 桩约 53.3%",
+        "note": "未插枪为 0"
+      },
+      {
+        "name": "CP 电压",
+        "value": "0",
+        "unit": "V",
+        "range": "插枪前 9V，握手后约 6V",
+        "note": "未插枪为 0V"
+      },
+      {
+        "name": "充电使能状态",
+        "value": "禁止",
+        "unit": "",
+        "range": "允许",
+        "note": "未插枪时禁止属正常"
+      },
+      {
+        "name": "低压供电 12V",
+        "value": "12.1",
+        "unit": "V",
+        "range": "11.5~14V（约 12V）",
+        "note": ""
+      },
+      {
+        "name": "搭铁压降",
+        "value": "0.05",
+        "unit": "V",
+        "range": "<0.1V（越小越好）",
+        "note": ""
+      },
+      {
+        "name": "温度",
+        "value": "32",
+        "unit": "℃",
+        "range": "-10~65℃，大功率时上升",
+        "note": ""
+      }
     ],
     "DC_DC": [
-      { "name": "输入电压", "value": "396", "unit": "V", "note": "" },
-      { "name": "输出电压", "value": "14.1", "unit": "V", "note": "正常" },
-      { "name": "输出电流", "value": "8", "unit": "A", "note": "" },
-      { "name": "温度", "value": "42", "unit": "℃", "note": "" },
-      { "name": "工作状态", "value": "工作", "unit": "", "note": "" }
+      {
+        "name": "输入电压",
+        "value": "396",
+        "unit": "V",
+        "note": "",
+        "range": "300~420V"
+      },
+      {
+        "name": "输出电压",
+        "value": "14.1",
+        "unit": "V",
+        "note": "正常",
+        "range": "13.8~14.4V"
+      },
+      {
+        "name": "输出电流",
+        "value": "8",
+        "unit": "A",
+        "note": "",
+        "range": "0~150A，随负载变化"
+      },
+      {
+        "name": "温度",
+        "value": "42",
+        "unit": "℃",
+        "note": "",
+        "range": "<85℃"
+      },
+      {
+        "name": "工作状态",
+        "value": "工作",
+        "unit": "",
+        "note": "",
+        "range": "工作 / 待机"
+      }
     ],
     "PTC": [
-      { "name": "输入电压", "value": "396", "unit": "V", "note": "" },
-      { "name": "输入电流", "value": "0", "unit": "A", "note": "" },
-      { "name": "功率", "value": "0", "unit": "kW", "note": "" },
-      { "name": "水温", "value": "25", "unit": "℃", "note": "" },
-      { "name": "工作状态", "value": "关闭", "unit": "", "note": "" }
+      {
+        "name": "输入电压",
+        "value": "396",
+        "unit": "V",
+        "note": "",
+        "range": "300~420V"
+      },
+      {
+        "name": "输入电流",
+        "value": "0",
+        "unit": "A",
+        "note": "",
+        "range": "0~15A"
+      },
+      {
+        "name": "功率",
+        "value": "0",
+        "unit": "kW",
+        "note": "",
+        "range": "0~6kW"
+      },
+      {
+        "name": "水温",
+        "value": "25",
+        "unit": "℃",
+        "note": "",
+        "range": "-10~60℃"
+      },
+      {
+        "name": "工作状态",
+        "value": "关闭",
+        "unit": "",
+        "note": "",
+        "range": "加热 / 关闭"
+      }
     ]
   }
 }

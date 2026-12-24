@@ -1268,7 +1268,6 @@ input, textarea, select { font-family: inherit; }
 .flow-table { display: grid; gap: 7px; }
 .flow-row {
   display: grid;
-  grid-template-columns: 1.3fr 0.8fr 0.6fr 1.1fr 30px;
   gap: 5px;
   align-items: center;
 }
@@ -1326,7 +1325,6 @@ input, textarea, select { font-family: inherit; }
   .topo-rail { flex-direction: column; gap: 3px; }
   .topo-toolbar .btn { flex: none; }
   .fault-row { grid-template-columns: 140px 1fr; }
-  .flow-row { grid-template-columns: 1.4fr 0.8fr 0.6fr 1.2fr 32px; }
   .drawer { align-items: stretch; justify-content: flex-end; }
   .drawer-card { max-width: 520px; max-height: 100vh; border-radius: 0; border-right: none; }
   .drawer-foot .btn { flex: none; }
@@ -1360,12 +1358,10 @@ input, textarea, select { font-family: inherit; }
 
 .flow-toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
 .flow-rows { display: grid; gap: 8px; margin: 8px 0 12px; }
-.flow-row {
-  display: grid;
-  grid-template-columns: 92px 1.2fr 0.8fr 62px 1.2fr 30px;
-  gap: 6px;
-  align-items: center;
-}
+/* 第二步手动数据流：模块 / 参数 / 实测值 / 单位 / 参考范围 / 备注 / 删除 */
+.flow-rows .flow-row { grid-template-columns: 92px 1.15fr 0.75fr 56px 1.3fr 1.1fr 30px; }
+/* 模块抽屉：参数 / 实测值 / 单位 / 参考范围 / 备注 / 删除 */
+#flowTable .flow-row { grid-template-columns: 1.2fr 0.8fr 58px 1.35fr 1fr 30px; }
 .flow-row input {
   width: 100%;
   padding: 8px 9px;
@@ -1438,8 +1434,9 @@ input, textarea, select { font-family: inherit; }
 .safety-block h3 { color: #ff9a9a; }
 
 @media (max-width: 720px) {
-  .flow-row { grid-template-columns: 1fr 1fr; }
+  .flow-row,
+  .flow-rows .flow-row,
+  #flowTable .flow-row { grid-template-columns: 1fr 1fr; }
   .flow-row-head { display: none; }
-  .flow-row input[data-field="note"] { grid-column: 1 / -1; }
   .flow-del { justify-self: end; }
 }

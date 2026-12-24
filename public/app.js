@@ -969,13 +969,14 @@ function renderFlowRows() {
   var table = $("#flowTable");
   if (!table || !topo.drawer) return;
   var rows = topo.drawer.dataFlow;
-  if (!rows.length) rows.push({ name: "", value: "", unit: "", note: "" });
+  if (!rows.length) rows.push({ name: "", value: "", unit: "", range: "", note: "" });
 
   table.innerHTML = rows.map(function (row, index) {
     return '<div class="flow-row" data-row="' + index + '">' +
       '<input class="flow-input" data-field="name" placeholder="参数名" value="' + escapeHtml(row.name || "") + '" />' +
-      '<input class="flow-input" data-field="value" placeholder="数值" inputmode="decimal" value="' + escapeHtml(row.value == null ? "" : row.value) + '" />' +
+      '<input class="flow-input" data-field="value" placeholder="实测值" inputmode="decimal" value="' + escapeHtml(row.value == null ? "" : row.value) + '" />' +
       '<input class="flow-input" data-field="unit" placeholder="单位" value="' + escapeHtml(row.unit || "") + '" />' +
+      '<input class="flow-input" data-field="range" placeholder="正常范围/参考值" value="' + escapeHtml(row.range || "") + '" />' +
       '<input class="flow-input" data-field="note" placeholder="备注" value="' + escapeHtml(row.note || "") + '" />' +
       '<button class="flow-del" type="button" data-del="' + index + '" aria-label="删除这一行">✕</button>' +
       "</div>";
@@ -1001,13 +1002,15 @@ function saveDrawer() {
   node.note = $("#drawerNote").value.trim();
   node.dataFlow = topo.drawer.dataFlow
     .filter(function (row) {
-      return row && (String(row.name || "").trim() || String(row.value || "").trim() || String(row.note || "").trim());
+      return row && (String(row.name || "").trim() || String(row.value || "").trim() ||
+        String(row.range || "").trim() || String(row.note || "").trim());
     })
     .map(function (row) {
       return {
         name: String(row.name || "").trim(),
         value: String(row.value == null ? "" : row.value).trim(),
         unit: String(row.unit || "").trim(),
+        range: String(row.range || "").trim(),
         note: String(row.note || "").trim()
       };
     });
@@ -1118,12 +1121,13 @@ function importSampleFlows() {
 }
 
 /* ---------------- 初次诊断 + 手动数据流 ---------------- */
-function emptyManualRow(module, name, unit, note) {
+function emptyManualRow(module, name, unit, note, range) {
   return {
     module: module || "",
     name: name || "",
     value: "",
     unit: unit || "",
+    range: range || "",
     note: note || ""
   };
 }
@@ -1137,13 +1141,14 @@ function renderManualFlows() {
     return;
   }
   var head = '<div class="flow-row flow-row-head">' +
-    "<span>模块</span><span>参数</span><span>数值</span><span>单位</span><span>备注</span><span></span></div>";
+    "<span>模块</span><span>参数</span><span>实测值</span><span>单位</span><span>参考范围</span><span>备注</span><span></span></div>";
   box.innerHTML = head + state.manualFlows.map(function (row, index) {
     return '<div class="flow-row" data-row="' + index + '">' +
       '<input data-field="module" value="' + escapeHtml(row.module) + '" placeholder="OBC" />' +
       '<input data-field="name" value="' + escapeHtml(row.name) + '" placeholder="CP 电压" />' +
       '<input data-field="value" value="' + escapeHtml(row.value) + '" placeholder="6.0" />' +
       '<input data-field="unit" value="' + escapeHtml(row.unit) + '" placeholder="V" />' +
+      '<input data-field="range" value="' + escapeHtml(row.range || "") + '" placeholder="约 6V" />' +
       '<input data-field="note" value="' + escapeHtml(row.note) + '" placeholder="备注" />' +
       '<button class="icon-btn flow-del" type="button" data-del="' + index + '" aria-label="删除这一行">✕</button>' +
       "</div>";
@@ -1164,7 +1169,7 @@ function generateFlowRowsFromSuggestions() {
       var name = item.name || item.param || "";
       if (!name) return;
       state.manualFlows.push(emptyManualRow(group.module || "", name, item.unit || "",
-        item.normalRange ? "参考 " + item.normalRange : ""));
+        "", item.normalRange || ""));
       added += 1;
     });
   });
@@ -1201,7 +1206,9 @@ function parseFlowText(text) {
       rows.push(emptyManualRow("", parts[0], "", ""));
       return;
     }
-    rows.push(emptyManualRow(parts[0], parts[1], parts[3] || "", parts[4] || ""));
+    var hasRange = parts.length >= 6;
+    rows.push(emptyManualRow(parts[0], parts[1], parts[3] || "",
+      hasRange ? (parts[5] || "") : (parts[4] || ""), hasRange ? (parts[4] || "") : ""));
     rows[rows.length - 1].value = parts[2] || "";
   });
   return rows;
@@ -1220,15 +1227,15 @@ function addParsedFlows(rows, label) {
 
 function fillPasteDemo() {
   $("#manualFlowPaste").value = [
-    "OBC|CP 占空比|26.7|%|16A 桩",
-    "OBC|CP 电压|6.0|V|握手正常",
-    "OBC|交流输入电压|220|V|",
-    "OBC|直流输出电压|0|V|无输出",
-    "BMS|压差|380|mV|偏大",
-    "BMS|主正继电器请求|闭合||",
-    "BMS|主正继电器实际|断开||与请求不一致",
-    "VCU|充电允许标志位|允许||",
-    "VCU|档位|P||"
+    "OBC|CP 占空比|26.7|%|16A 桩约 26.7%|16A 桩",
+    "OBC|CP 电压|6.0|V|插枪前 9V 握手后约 6V|握手正常",
+    "OBC|交流侧电压|220|V|198~242V|",
+    "OBC|直流侧电流|0|A|未充电 0A|无输出",
+    "BMS|压差|380|mV|<50mV 良好，>150mV 异常|偏大",
+    "BMS|主正继电器请求|闭合||充电时应闭合|",
+    "BMS|主正继电器实际|断开||应与请求一致|与请求不一致",
+    "VCU|充电允许标志位|允许||插枪充电时允许|",
+    "VCU|档位|P||P/R/N/D|"
   ].join("\n");
 }
 
@@ -1239,8 +1246,9 @@ function normalizeImportRows(list) {
     if (!item || typeof item !== "object") return;
     var module = item.module || item["模块"] || "";
     var name = item.name || item.param || item["参数"] || item["参数名称"] || "";
-    var value = item.value != null ? item.value : (item["数值"] != null ? item["数值"] : "");
+    var value = item.value != null ? item.value : (item["数值"] != null ? item["数值"] : (item["实测值"] != null ? item["实测值"] : ""));
     var unit = item.unit || item["单位"] || "";
+    var range = item.range || item.normalRange || item["参考范围"] || item["正常范围"] || item["参考值"] || "";
     var note = item.note || item.remark || item["备注"] || "";
     if (!name) return;
     rows.push({
@@ -1248,6 +1256,7 @@ function normalizeImportRows(list) {
       name: String(name),
       value: String(value),
       unit: String(unit),
+      range: String(range),
       note: String(note)
     });
   });
@@ -1307,24 +1316,24 @@ function readFlowFile(file) {
 }
 
 var FLOW_IMPORT_SAMPLE = [
-  "模块,参数,数值,单位,备注",
-  "OBC,CP 占空比,26.7,%,16A 桩",
-  "OBC,CP 电压,6.0,V,握手完成",
-  "OBC,交流输入电压,220,V,",
-  "OBC,直流输出电压,0,V,无输出",
-  "OBC,输出电流,0,A,",
-  "OBC,充电使能状态,允许,,",
-  "BMS,单体最高电压,3.31,V,",
-  "BMS,单体最低电压,3.28,V,",
-  "BMS,压差,30,mV,",
-  "BMS,绝缘电阻,780,kΩ,",
-  "BMS,主正继电器请求,闭合,,",
-  "BMS,主正继电器实际,断开,,与请求不一致",
-  "BMS,充电允许状态,允许,,",
-  "BMS,充电电流,0,A,",
-  "VCU,充电允许标志位,允许,,",
-  "VCU,充电请求状态,有请求,,",
-  "VCU,档位,P,,"
+  "模块,参数,实测值,单位,参考范围,备注",
+  "OBC,CP 占空比,26.7,%,16A 桩约 26.7%,16A 桩",
+  "OBC,CP 电压,6.0,V,插枪前 9V 握手后约 6V,握手完成",
+  "OBC,交流侧电压,220,V,198~242V（220V±10%）,",
+  "OBC,直流侧电流,0,A,未充电 0A；充电时随功率上升,无输出",
+  "OBC,工作状态（OBC）,S2断开,,未充电 S2 断开；充电时 S2 闭合,正常充电应为 S2 闭合",
+  "OBC,充电使能状态,允许,,允许,",
+  "BMS,单体最高电压,3.31,V,磷酸铁锂 3.0~3.65V,",
+  "BMS,单体最低电压,3.28,V,磷酸铁锂 3.0~3.65V,",
+  "BMS,压差,30,mV,<50mV 良好；>150mV 异常,",
+  "BMS,绝缘电阻,780,kΩ,>500Ω/V（400V 对应 >200kΩ）,",
+  "BMS,主正继电器请求,闭合,,充电时应闭合,",
+  "BMS,主正继电器实际,断开,,应与请求一致,与请求不一致",
+  "BMS,充电允许状态,允许,,允许,",
+  "BMS,充电电流,0,A,未充电 0A,",
+  "VCU,充电允许标志位,允许,,插枪充电时允许,",
+  "VCU,充电请求状态,有请求,,插枪后应有请求,",
+  "VCU,档位,P,,P/R/N/D,"
 ].join("\n");
 
 /* ---------- 初次诊断 ---------- */
@@ -1459,6 +1468,7 @@ function collectNodePayload() {
             name: row.name || "",
             value: String(row.value),
             unit: row.unit || "",
+            range: row.range || "",
             note: row.note || ""
           };
         })
@@ -1477,6 +1487,7 @@ function manualFlowPayload() {
       name: row.name || "",
       value: String(row.value),
       unit: row.unit || "",
+      range: row.range || "",
       note: row.note || "",
       source: "manual"
     };
@@ -1490,6 +1501,7 @@ function importedFlowPayload() {
       name: row.name || "",
       value: String(row.value),
       unit: row.unit || "",
+      range: row.range || "",
       note: row.note || "",
       source: "import"
     };
@@ -2342,7 +2354,7 @@ function bindEvents() {
 
   $("#btnAddFlowRow").addEventListener("click", function () {
     if (!topo.drawer) return;
-    topo.drawer.dataFlow.push({ name: "", value: "", unit: "", note: "" });
+    topo.drawer.dataFlow.push({ name: "", value: "", unit: "", range: "", note: "" });
     renderFlowRows();
     var table = $("#flowTable");
     var lastValue = table.querySelector(".flow-row:last-child .flow-input");
