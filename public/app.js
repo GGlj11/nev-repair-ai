@@ -697,6 +697,7 @@ function saveTopoState() {
           faultCount: node.faultCount || 0,
           codes: node.codes || [],
           note: node.note || "",
+          chargeMode: node.chargeMode || "unplugged",
           dataFlow: node.dataFlow || []
         });
       });
@@ -734,6 +735,7 @@ function restoreTopoState() {
       node.faultCount = Math.max(0, parseInt(item.faultCount, 10) || 0);
       node.codes = Array.isArray(item.codes) ? item.codes.slice() : [];
       node.note = item.note || "";
+      node.chargeMode = item.chargeMode || "unplugged";
       node.dataFlow = Array.isArray(item.dataFlow) ? cloneJson(item.dataFlow) : [];
       restored += 1;
     });
@@ -761,6 +763,7 @@ function loadTopology() {
     topo.legend = preset.legend || [];
     topo.templates = preset.flowTemplates || {};
     topo.samples = preset.flowSamples || {};
+    topo.scenarios = preset.flowScenarios || {};
     topo.segments = (preset.segments || []).map(function (seg) {
       return {
         id: seg.id,
@@ -921,6 +924,23 @@ function updateTopoCounters() {
   if (flowEl) flowEl.textContent = flowTotal + " 项";
 }
 
+var CHARGE_MODES = {
+  unplugged: "未插充电枪",
+  ac: "插上交流充电枪",
+  dc: "插上直流充电枪"
+};
+
+function chargeModeLabel(mode) {
+  return CHARGE_MODES[mode] || CHARGE_MODES.unplugged;
+}
+
+function scenarioOf(name, mode) {
+  var group = topo.scenarios && topo.scenarios[name];
+  if (!group) return null;
+  var rows = group[mode];
+  return Array.isArray(rows) && rows.length ? rows : null;
+}
+
 function templateOf(name) {
   return topo.templates[name] || topo.templates.default || [];
 }
@@ -937,6 +957,7 @@ function openNodeDrawer(id) {
     faultCount: found.node.faultCount || 0,
     codesText: (found.node.codes || []).join(", "),
     note: found.node.note || "",
+    chargeMode: found.node.chargeMode || "unplugged",
     dataFlow: cloneJson(flowRows(found.node))
   };
 
@@ -952,10 +973,27 @@ function openNodeDrawer(id) {
     : "可自由填写任意参数名与数值。";
 
   renderStatusPicker();
+  renderChargeModePicker();
   renderFlowRows();
   renderTopoBoard();
   $("#nodeDrawer").classList.remove("hidden");
   document.body.style.overflow = "hidden";
+}
+
+function renderChargeModePicker() {
+  if (!topo.drawer) return;
+  var mode = topo.drawer.chargeMode || "unplugged";
+  Array.prototype.forEach.call(document.querySelectorAll("#chargeModePicker .charge-opt"), function (btn) {
+    btn.classList.toggle("is-on", btn.getAttribute("data-mode") === mode);
+  });
+  var tip = $("#drawerFlowTip");
+  if (tip) {
+    var names = templateOf(topo.drawer.name).map(function (row) { return row.name; }).filter(Boolean);
+    tip.textContent = "当前工况：" + chargeModeLabel(mode) + "。" +
+      (names.length
+        ? "参考参数：" + names.join(" / ") + "。可增删任意行，没数值的行不会提交。"
+        : "可自由填写任意参数名与数值。");
+  }
 }
 
 function renderStatusPicker() {
@@ -990,6 +1028,7 @@ function saveDrawer() {
 
   var node = found.node;
   node.status = topo.drawer.status;
+  node.chargeMode = topo.drawer.chargeMode || "unplugged";
 
   var count = parseInt($("#drawerFaultCount").value, 10);
   node.faultCount = isNaN(count) || count < 0 ? 0 : count;
@@ -1463,6 +1502,7 @@ function collectNodePayload() {
         faultCount: node.faultCount || 0,
         codes: node.codes || [],
         note: node.note || "",
+        chargeMode: node.chargeMode || "unplugged",
         dataFlow: filledRows(node).map(function (row) {
           return {
             name: row.name || "",
@@ -2361,12 +2401,32 @@ function bindEvents() {
     if (lastValue) lastValue.focus();
   });
 
+  $("#chargeModePicker").addEventListener("click", function (event) {
+    var btn = event.target.closest(".charge-opt");
+    if (!btn || !topo.drawer) return;
+    topo.drawer.chargeMode = btn.getAttribute("data-mode") || "unplugged";
+    renderChargeModePicker();
+  });
+
   $("#btnLoadNodeSample").addEventListener("click", function () {
     if (!topo.drawer) return;
+    var mode = topo.drawer.chargeMode || "unplugged";
+    var scenario = scenarioOf(topo.drawer.name, mode);
+    var hasFilled = topo.drawer.dataFlow.some(function (row) {
+      return row && String(row.value == null ? "" : row.value).trim() !== "";
+    });
+    if (hasFilled && !window.confirm("当前表格已有数据，是否用“" + chargeModeLabel(mode) + "”的示例覆盖？")) {
+      return;
+    }
     var sample = topo.samples[topo.drawer.name];
-    topo.drawer.dataFlow = cloneJson(sample && sample.length ? sample : templateOf(topo.drawer.name));
+    var source = scenario || (sample && sample.length ? sample : templateOf(topo.drawer.name));
+    topo.drawer.dataFlow = cloneJson(source);
     renderFlowRows();
-    toast(sample && sample.length ? "已载入示例数值，可直接修改" : "已填入参考参数名，请填写数值");
+    toast(scenario
+      ? "已按“" + chargeModeLabel(mode) + "”载入正常参考值，可直接修改"
+      : (sample && sample.length
+        ? "该模块按默认正常参考值载入，可手动修改"
+        : "已填入参考参数名，请填写数值"));
   });
 
   $("#drawerSaveBtn").addEventListener("click", saveDrawer);

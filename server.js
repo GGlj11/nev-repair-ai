@@ -449,6 +449,12 @@ const STATUS_LABEL = {
   unscanned: "未扫描"
 };
 
+const CHARGE_MODE_LABEL = {
+  unplugged: "未插充电枪",
+  ac: "插上交流充电枪",
+  dc: "插上直流充电枪"
+};
+
 const TOPO_SYSTEM_PROMPT = [
   "你是新能源汽车（纯电/混动）主机厂级别的诊断技术支持工程师，正在协助一线技师分析一份"
   + "“诊断仪拓扑扫描 + 手工录入数据流 +（可选）电路图/线束图/针脚图”的现场记录。",
@@ -475,6 +481,13 @@ const TOPO_SYSTEM_PROMPT = [
   "6.1 技师为部分参数填了“参考范围/参考值”。判断异常时先以技师给的参考范围为基准逐项对比实测值，"
   + "参考范围缺失时再用厂家标准补；两者冲突要说明差异，不要无视技师给的参考值。"
   + "注意区分“未插枪/未进入充电”的正常状态（如 OBC S2 断开、直流侧电流 0A、连接装置未连接）与真正的故障。",
+  "6.2 技师为每个模块标注了充电工况（未插充电枪 / 插上交流充电枪 / 插上直流充电枪）。"
+  + "判断时必须结合工况校验数据自洽性，并单独列出“工况矛盾点”，例如："
+  + "未插枪却出现充电请求/CP 有电压/S2 闭合/充电电流非 0；"
+  + "插交流枪后连接装置仍显示未连接、S2 仍断开、CP 仍为 0V、交流侧无电压、直流侧无电流；"
+  + "插直流枪却要求 OBC 输出或交流侧有输入；"
+  + "BMS 已允许充电但主正/主负继电器未闭合，或继电器已闭合却无充电电流。"
+  + "矛盾点优先于“数值是否在范围内”作为排查线索。",
   "7. 排查优先级固定为：公共供电与搭铁 → 保险/继电器 → 网络通信 → 传感器信号 → 执行器与机械部件。"
   + "禁止一上来建议换件。",
   "8. 全程用中文，术语准确，步骤要能直接照着做（写清测点、针脚、档位、参考值）。不要使用 Markdown 标记。",
@@ -557,7 +570,8 @@ function buildTopologyText(payload, imageCount) {
     }) : [];
     if (!rows.length) return;
     flowCount += rows.length;
-    lines.push("■ " + node.name + "（" + node.segment + "，" + (STATUS_LABEL[node.status] || "未知") + "）");
+    lines.push("■ " + node.name + "（" + node.segment + "，" + (STATUS_LABEL[node.status] || "未知") +
+      "，充电工况：" + (CHARGE_MODE_LABEL[node.chargeMode] || CHARGE_MODE_LABEL.unplugged) + "）");
     rows.forEach(function (row) {
       lines.push("  " + (row.name || "未命名参数") + " = " + (row.value || "空") +
         (row.unit ? " " + row.unit : "") +

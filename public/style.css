@@ -1440,3 +1440,17 @@ input, textarea, select { font-family: inherit; }
   .flow-row-head { display: none; }
   .flow-del { justify-self: end; }
 }
+
+/* ---- 模块抽屉：充电工况选择 ---- */
+.charge-mode-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 6px; }
+.charge-mode-label { font-size: 12px; color: #8b95a5; }
+.charge-mode-picker { display: flex; gap: 6px; flex-wrap: wrap; }
+.charge-opt {
+  padding: 7px 11px; border-radius: 999px; font-size: 12.5px; cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.04); color: #e6ebf3;
+}
+.charge-opt.is-on { background: rgba(59, 130, 246, 0.22); border-color: rgba(59, 130, 246, 0.72); color: #d7e6ff; }
+@media (max-width: 720px) {
+  .charge-mode-picker { width: 100%; }
+  .charge-opt { flex: 1 1 auto; text-align: center; }
+}
