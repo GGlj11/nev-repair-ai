@@ -676,9 +676,14 @@ function filledRows(node) {
 }
 
 /* ---------------- 现场状态本地记忆（刷新后不回落预置故障状态） ---------------- */
-var TOPO_STORE_KEY = "nev.topology.v2";
-var TOPO_STORE_LEGACY_KEY = "nev.topology.v1";
+var TOPO_STORE_KEY = "nev.topology.v3";
+var TOPO_STORE_LEGACY_KEYS = ["nev.topology.v2", "nev.topology.v1"];
 var LEGACY_VCU_NAMES = ["加速踏板开度", "请求扭矩", "实际扭矩"];
+var LEGACY_BMS_NAMES = ["单体最高电压", "单体最低电压", "主正继电器请求"];
+
+function defaultChargeMode(name) {
+  return String(name || "").toUpperCase() === "BMS" ? "ac" : "unplugged";
+}
 var topoStoreTimer = null;
 
 function saveTopoState() {
@@ -722,8 +727,10 @@ function restoreTopoState() {
   try {
     raw = localStorage.getItem(TOPO_STORE_KEY);
     if (!raw) {
-      raw = localStorage.getItem(TOPO_STORE_LEGACY_KEY);
-      migrated = !!raw;
+      for (var i = 0; i < TOPO_STORE_LEGACY_KEYS.length && !raw; i++) {
+        raw = localStorage.getItem(TOPO_STORE_LEGACY_KEYS[i]);
+        if (raw) migrated = true;
+      }
     }
   } catch (err) { return false; }
   if (!raw) return false;
@@ -731,14 +738,27 @@ function restoreTopoState() {
   try { saved = JSON.parse(raw); } catch (err) { return false; }
   if (!saved || !Array.isArray(saved.nodes) || !saved.nodes.length) return false;
 
-  // 旧版 VCU 7 项示例：清空该模块数据流，打开时自动载入新版 38 项
+  // 旧版 VCU 7 项 / BMS 15 项示例：清空该模块数据流，打开时自动载入新版完整数据
   saved.nodes.forEach(function (item) {
-    if (!item || String(item.name || "").toUpperCase() !== "VCU") return;
+    if (!item) return;
+    var upper = String(item.name || "").toUpperCase();
     if (!Array.isArray(item.dataFlow)) return;
-    var legacy = item.dataFlow.some(function (row) {
-      return row && LEGACY_VCU_NAMES.indexOf(String(row.name || "").trim()) >= 0;
-    });
-    if (legacy) item.dataFlow = [];
+    if (upper === "VCU") {
+      var legacyVcu = item.dataFlow.some(function (row) {
+        return row && LEGACY_VCU_NAMES.indexOf(String(row.name || "").trim()) >= 0;
+      });
+      if (legacyVcu) item.dataFlow = [];
+      return;
+    }
+    if (upper === "BMS") {
+      var legacyBms = item.dataFlow.length <= 20 && item.dataFlow.some(function (row) {
+        return row && LEGACY_BMS_NAMES.indexOf(String(row.name || "").trim()) >= 0;
+      });
+      if (legacyBms) {
+        item.dataFlow = [];
+        item.chargeMode = "ac";
+      }
+    }
   });
 
   var map = {};
@@ -981,7 +1001,7 @@ function openNodeDrawer(id) {
     faultCount: found.node.faultCount || 0,
     codesText: (found.node.codes || []).join(", "),
     note: found.node.note || "",
-    chargeMode: found.node.chargeMode || "unplugged",
+    chargeMode: found.node.chargeMode || defaultChargeMode(found.node.name),
     analysis: found.node.moduleAnalysis ? cloneJson(found.node.moduleAnalysis) : null,
     dataFlow: cloneJson(flowRows(found.node))
   };
@@ -1009,6 +1029,7 @@ function openNodeDrawer(id) {
       topo.samples[found.node.name] || templateOf(found.node.name);
     if (preset && preset.length) {
       found.node.dataFlow = cloneJson(preset);
+      found.node.chargeMode = topo.drawer.chargeMode;
       topo.drawer.dataFlow = cloneJson(preset);
       saveTopoState();
     }
