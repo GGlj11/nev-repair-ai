@@ -681,6 +681,17 @@ var TOPO_STORE_LEGACY_KEYS = ["nev.topology.v3", "nev.topology.v2", "nev.topolog
 var LEGACY_VCU_NAMES = ["加速踏板开度", "请求扭矩", "实际扭矩"];
 var LEGACY_BMS_NAMES = ["单体最高电压", "单体最低电压", "主正继电器请求"];
 var LEGACY_OBC_NAMES = ["CP 占空比", "工作状态（OBC）", "充电使能状态"];
+var BMS_EXTRA_ROWS = [
+  { name: "底端荷电状态(SOC)最低温度", value: "16", unit: "℃", range: "-40...160", note: "原图 16℃" },
+  { name: "底端荷电状态(SOC)最高电压", value: "3.257", unit: "V", range: "0...5，磷酸铁锂单节约 3.0~3.65V", note: "原图 3.257V" },
+  { name: "底端荷电状态(SOC)最低电压", value: "3.248", unit: "V", range: "0...5，磷酸铁锂单节约 3.0~3.65V", note: "原图 3.248V" },
+  { name: "顶端荷电状态(SOC)最高温度", value: "27", unit: "℃", range: "-40...160", note: "原图 27℃" },
+  { name: "顶端荷电状态(SOC)最低温度", value: "27", unit: "℃", range: "-40...160", note: "原图 27℃" },
+  { name: "顶端荷电状态(SOC)最高电压", value: "3.752", unit: "V", range: "0...5，满充顶端约 3.6~3.75V，偏高需关注", note: "原图 3.752V" },
+  { name: "顶端荷电状态(SOC)最低电压", value: "3.422", unit: "V", range: "0...5，磷酸铁锂单节约 3.0~3.65V", note: "原图 3.422V" },
+  { name: "DL指标", value: "8407", unit: "-", range: "诊断/记录指标", note: "原图 8407" },
+  { name: "记录时间", value: "17053114", unit: "-", range: "记录时间/时间码", note: "原图 17053114" }
+];
 
 function defaultChargeMode(name) {
   return String(name || "").toUpperCase() === "BMS" ? "ac" : "unplugged";
@@ -758,7 +769,15 @@ function restoreTopoState() {
       if (legacyBms) {
         item.dataFlow = [];
         item.chargeMode = "ac";
+        return;
       }
+      // 已有 BMS 数据但缺少新增 9 项时自动补齐，保留用户已有修改
+      BMS_EXTRA_ROWS.forEach(function (extra) {
+        var exists = item.dataFlow.some(function (row) {
+          return row && String(row.name || "").trim() === extra.name;
+        });
+        if (!exists) item.dataFlow.push(Object.assign({}, extra));
+      });
       return;
     }
     if (upper === "OBC") {
