@@ -676,10 +676,11 @@ function filledRows(node) {
 }
 
 /* ---------------- 现场状态本地记忆（刷新后不回落预置故障状态） ---------------- */
-var TOPO_STORE_KEY = "nev.topology.v3";
-var TOPO_STORE_LEGACY_KEYS = ["nev.topology.v2", "nev.topology.v1"];
+var TOPO_STORE_KEY = "nev.topology.v4";
+var TOPO_STORE_LEGACY_KEYS = ["nev.topology.v3", "nev.topology.v2", "nev.topology.v1"];
 var LEGACY_VCU_NAMES = ["加速踏板开度", "请求扭矩", "实际扭矩"];
 var LEGACY_BMS_NAMES = ["单体最高电压", "单体最低电压", "主正继电器请求"];
+var LEGACY_OBC_NAMES = ["CP 占空比", "工作状态（OBC）", "充电使能状态"];
 
 function defaultChargeMode(name) {
   return String(name || "").toUpperCase() === "BMS" ? "ac" : "unplugged";
@@ -757,6 +758,16 @@ function restoreTopoState() {
       if (legacyBms) {
         item.dataFlow = [];
         item.chargeMode = "ac";
+      }
+      return;
+    }
+    if (upper === "OBC") {
+      var legacyObc = item.dataFlow.length <= 25 && item.dataFlow.some(function (row) {
+        return row && LEGACY_OBC_NAMES.indexOf(String(row.name || "").trim()) >= 0;
+      });
+      if (legacyObc) {
+        item.dataFlow = [];
+        item.chargeMode = "unplugged";
       }
     }
   });
@@ -1193,7 +1204,8 @@ function renderChargeModePicker() {
   });
   var tip = $("#drawerFlowTip");
   if (tip) {
-    tip.textContent = "当前工况：" + chargeModeLabel(mode) + "。已自动载入当前工况完整参考数据流，可直接修改数值。";
+    tip.textContent = "当前工况：" + chargeModeLabel(mode) + "。已自动载入当前工况完整参考数据流（" +
+      topo.drawer.dataFlow.length + " 项），可直接修改数值。";
   }
 }
 
