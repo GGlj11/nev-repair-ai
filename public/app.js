@@ -1137,7 +1137,9 @@ function renderChargeModePicker() {
     var names = templateOf(topo.drawer.name).map(function (row) { return row.name; }).filter(Boolean);
     tip.textContent = "当前工况：" + chargeModeLabel(mode) + "。" +
       (names.length
-        ? "参考参数：" + names.join(" / ") + "。可增删任意行，没数值的行不会提交。"
+        ? (names.length > 8
+          ? "共 " + names.length + " 项参考参数，点“载入示例”即可载入正常值。"
+          : "参考参数：" + names.join(" / ") + "。可增删任意行，没数值的行不会提交。")
         : "可自由填写任意参数名与数值。");
   }
 }
