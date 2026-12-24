@@ -675,6 +675,79 @@ function filledRows(node) {
   });
 }
 
+/* ---------------- 现场状态本地记忆（刷新后不回落预置故障状态） ---------------- */
+var TOPO_STORE_KEY = "nev.topology.v1";
+var topoStoreTimer = null;
+
+function saveTopoState() {
+  if (!topo.loaded) return;
+  try {
+    var payload = {
+      savedAt: Date.now(),
+      vehicle: readVehicleInputs(),
+      manualFlows: state.manualFlows,
+      importedFlows: state.importedFlows,
+      nodes: []
+    };
+    topo.segments.forEach(function (seg) {
+      seg.nodes.forEach(function (node) {
+        payload.nodes.push({
+          id: node.id,
+          status: node.status,
+          faultCount: node.faultCount || 0,
+          codes: node.codes || [],
+          note: node.note || "",
+          dataFlow: node.dataFlow || []
+        });
+      });
+    });
+    localStorage.setItem(TOPO_STORE_KEY, JSON.stringify(payload));
+  } catch (err) {
+    /* 隐私模式或超出配额时忽略，不影响正常使用 */
+  }
+}
+
+function saveTopoStateSoon() {
+  if (topoStoreTimer) clearTimeout(topoStoreTimer);
+  topoStoreTimer = setTimeout(saveTopoState, 400);
+}
+
+function restoreTopoState() {
+  var raw = null;
+  try { raw = localStorage.getItem(TOPO_STORE_KEY); } catch (err) { return false; }
+  if (!raw) return false;
+  var saved = null;
+  try { saved = JSON.parse(raw); } catch (err) { return false; }
+  if (!saved || !Array.isArray(saved.nodes) || !saved.nodes.length) return false;
+
+  var map = {};
+  saved.nodes.forEach(function (item) {
+    if (item && item.id) map[item.id] = item;
+  });
+
+  var restored = 0;
+  topo.segments.forEach(function (seg) {
+    seg.nodes.forEach(function (node) {
+      var item = map[node.id];
+      if (!item) return;
+      if (TOPO_STATUS[item.status]) node.status = item.status;
+      node.faultCount = Math.max(0, parseInt(item.faultCount, 10) || 0);
+      node.codes = Array.isArray(item.codes) ? item.codes.slice() : [];
+      node.note = item.note || "";
+      node.dataFlow = Array.isArray(item.dataFlow) ? cloneJson(item.dataFlow) : [];
+      restored += 1;
+    });
+  });
+
+  if (saved.vehicle) applyVehicleInputs(saved.vehicle);
+  state.manualFlows = Array.isArray(saved.manualFlows) ? saved.manualFlows : [];
+  state.importedFlows = Array.isArray(saved.importedFlows) ? saved.importedFlows : [];
+  renderManualFlows();
+  updateImportMeta("本地记忆");
+
+  return restored > 0;
+}
+
 function loadTopology() {
   if (topo.loaded || topo.loading) return Promise.resolve();
   topo.loading = true;
@@ -710,7 +783,9 @@ function loadTopology() {
     topo.baseline = snapshotTopo();
     topo.loaded = true;
     applyVehicleInputs(topo.vehicle);
+    var restored = restoreTopoState();
     renderTopology();
+    if (restored) toast("已恢复上次现场状态（重置拓扑可清空）");
   }).catch(function (err) {
     toast("拓扑预设加载失败：" + friendlyError(err));
   }).then(function () {
@@ -939,6 +1014,7 @@ function saveDrawer() {
 
   closeDrawer();
   renderTopology();
+  saveTopoState();
   toast(node.name + " 已更新");
 }
 
@@ -975,6 +1051,7 @@ function resetTopology() {
   $("#topoResult").classList.add("hidden");
   $("#topoResultError").classList.add("hidden");
   $("#topoResultIdle").classList.remove("hidden");
+  saveTopoState();
   toast("拓扑已重置为无故障初始状态");
 }
 
@@ -1004,6 +1081,7 @@ function loadPresetTopology() {
   $("#topoResult").classList.add("hidden");
   $("#topoResultError").classList.add("hidden");
   $("#topoResultIdle").classList.remove("hidden");
+  saveTopoState();
   toast("已载入诊断仪原图示例（IPB/BSC 1、DMCU 2）");
 }
 
@@ -1018,6 +1096,7 @@ function clearAllFlows() {
     });
   });
   renderTopology();
+  saveTopoState();
   toast(count ? "已清空 " + count + " 项数据流" : "当前没有已录入的数据流");
 }
 
@@ -1034,6 +1113,7 @@ function importSampleFlows() {
     });
   });
   renderTopology();
+  saveTopoState();
   toast(hit ? "已导入 " + hit + " 项示例数据流（含压差、IGBT 温度等异常项）" : "没有可导入的示例");
 }
 
@@ -1053,6 +1133,7 @@ function renderManualFlows() {
   if (!box) return;
   if (!state.manualFlows.length) {
     box.innerHTML = '<p class="empty-tip">还没有手动数据流。点“按初次 AI 建议生成输入行”，或“＋ 手动加一行”。</p>';
+    saveTopoStateSoon();
     return;
   }
   var head = '<div class="flow-row flow-row-head">' +
@@ -1067,6 +1148,7 @@ function renderManualFlows() {
       '<button class="icon-btn flow-del" type="button" data-del="' + index + '" aria-label="删除这一行">✕</button>' +
       "</div>";
   }).join("");
+  saveTopoStateSoon();
 }
 
 function generateFlowRowsFromSuggestions() {
@@ -1195,6 +1277,7 @@ function setImportedFlows(rows, source) {
   }
   state.importedFlows = state.importedFlows.concat(rows);
   updateImportMeta(source);
+  saveTopoStateSoon();
   toast("已导入 " + rows.length + " 条数据流");
 }
 
@@ -2291,7 +2374,10 @@ function bindEvents() {
   // 车辆信息手动输入（故障总数由用户控制，不随节点自动覆盖）
   ["#inputVehicleName", "#inputVin", "#inputDiagVersion", "#inputFaultTotal"].forEach(function (sel) {
     var el = $(sel);
-    if (el) el.addEventListener("input", readVehicleInputs);
+    if (el) el.addEventListener("input", function () {
+      readVehicleInputs();
+      saveTopoStateSoon();
+    });
   });
   $("#btnCountFaults").addEventListener("click", function () {
     updateTopoCounters();
@@ -2329,6 +2415,7 @@ function bindEvents() {
     var row = state.manualFlows[index];
     if (!row) return;
     row[input.getAttribute("data-field")] = input.value;
+    saveTopoStateSoon();
   });
   $("#manualFlowRows").addEventListener("click", function (event) {
     var del = event.target.closest("[data-del]");
@@ -2362,6 +2449,7 @@ function bindEvents() {
   $("#btnClearImportedFlows").addEventListener("click", function () {
     state.importedFlows = [];
     updateImportMeta("");
+    saveTopoStateSoon();
     toast("导入的数据流已清空");
   });
 
