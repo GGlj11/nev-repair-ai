@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#12161c" />
   <meta name="description" content="新能源汽车维修案例库与智能诊断辅助：比亚迪诊断仪拓扑图交互、数据流录入、AI 综合分析、高压安全清单。" />
   <title>新能源维修案例库 · 智能诊断助手</title>
-  <link rel="stylesheet" href="style.css?v=20261224f" />
+  <link rel="stylesheet" href="style.css?v=20261224g" />
 </head>
 <body>
 
@@ -590,6 +590,19 @@
       </div>
 
       <div class="drawer-section">
+        <div class="drawer-h-row">
+          <h3 class="drawer-h">当前模块 AI 分析结果</h3>
+          <div class="drawer-h-actions">
+            <button class="btn btn-line btn-mini" id="btnReanalyzeModule" type="button">重新分析当前模块</button>
+            <button class="btn btn-line btn-mini" id="btnCopyModuleAi" type="button">复制</button>
+          </div>
+        </div>
+        <div class="module-ai" id="moduleAiBody">
+          <p class="module-ai-idle">选择工况后点“载入示例”会自动分析当前模块；手动改完数据可点“重新分析当前模块”。</p>
+        </div>
+      </div>
+
+      <div class="drawer-section">
         <h3 class="drawer-h">该模块备注</h3>
         <textarea id="drawerNote" rows="2" placeholder="如：插头有水迹、曾清码、断电重启后复现"></textarea>
       </div>
@@ -623,6 +636,6 @@
 
 <div id="toast" class="toast"></div>
 
-<script src="app.js?v=20261224f"></script>
+<script src="app.js?v=20261224g"></script>
 </body>
 </html>

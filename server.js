@@ -660,6 +660,118 @@ function buildInitialText(payload) {
     "排查顺序、下一步提示、高压安全提醒。不要给最终维修结论，也不要假设任何未提供的数值。";
 }
 
+/* ------------------------------------------------------------------ */
+/* 9.1 单模块 AI 分析（只发当前模块，轻量快速）                        */
+/* ------------------------------------------------------------------ */
+const MODULE_SYSTEM_PROMPT = [
+  "你是新能源汽车主机厂诊断技术支持工程师。本次只分析【一个控制模块】，不要分析其他模块，不要给整车拓扑结论。",
+  "要求：",
+  "1. 只依据技师给的该模块数据流、模块状态与参考范围判断，缺数据就写“数据不足”，不要编造数值。",
+  "2. 必须结合充电工况（未插充电枪/插交流/插直流）先校验工况矛盾，再判断数值是否超范围。",
+  "3. 输出要短，适合手机阅读：异常项最多 5 条，可能原因最多 3 条，下一步排查最多 4 条。",
+  "4. 不确定的写“需实测确认”。涉及高压部件必须给安全提醒。",
+  "只输出 JSON，不要 Markdown：",
+  "{",
+  '  "module": "模块名", "chargeMode": "工况", "overall": "正常/异常/数据不足",',
+  '  "summary": "一句话结论",',
+  '  "normalItems": ["参数：为何正常"],',
+  '  "abnormalItems": [{"parameter": "", "value": "", "reference": "", "judgement": "异常/临界/矛盾", "reason": ""}],',
+  '  "contradictions": ["工况与信号矛盾点"],',
+  '  "causes": ["可能原因"],',
+  '  "nextSteps": ["下一步读取或测量"],',
+  '  "safety": "高压安全提醒"',
+  "}"
+].join("\n");
+
+function buildModuleText(body) {
+  const vehicle = body.vehicle || {};
+  const module = body.module || {};
+  const rows = Array.isArray(body.dataFlow) ? body.dataFlow : [];
+  const mode = CHARGE_MODE_LABEL[body.chargeMode] || CHARGE_MODE_LABEL.unplugged;
+  const vehicleName = vehicle.name ||
+    [vehicle.brand, vehicle.model, vehicle.year].filter(Boolean).join(" ");
+  const lines = [];
+  lines.push("【车辆】" + (vehicleName || "未提供"));
+  if (vehicle.vin) lines.push("VIN：" + vehicle.vin);
+  if (vehicle.diagVersion) lines.push("诊断仪版本：" + vehicle.diagVersion);
+  lines.push("");
+  lines.push("【当前模块】" + (module.name || "未提供") + (module.segment ? "（" + module.segment + "）" : ""));
+  lines.push("模块状态：" + (STATUS_LABEL[module.status] || "未知") +
+    "；故障数：" + (module.faultCount || 0) +
+    ((module.codes || []).length ? "；故障码：" + module.codes.join("、") : ""));
+  if (module.note) lines.push("技师备注：" + module.note);
+  lines.push("充电工况：" + mode);
+  lines.push("");
+  lines.push("【该模块数据流】");
+  rows.forEach(function (row) {
+    lines.push("- " + (row.name || "未命名") + " = " + (row.value || "空") +
+      (row.unit ? " " + row.unit : "") +
+      (row.range ? "（参考范围：" + row.range + "）" : "") +
+      (row.note ? "（备注：" + row.note + "）" : ""));
+  });
+  lines.push("");
+  lines.push("请只分析该模块在当前工况下是否正常，不要涉及其他模块，也不要给整车结论。");
+  return lines.join("\n");
+}
+
+app.post("/api/analyze-module", async function (req, res) {
+  const body = req.body || {};
+  const module = body.module || {};
+  const rows = (Array.isArray(body.dataFlow) ? body.dataFlow : []).filter(function (row) {
+    return row && String(row.value == null ? "" : row.value).trim() !== "";
+  });
+
+  if (!module.name) {
+    return res.status(400).json({ ok: false, error: "没有收到模块名称，请刷新页面后重试。" });
+  }
+  if (!rows.length) {
+    return res.status(400).json({ ok: false, error: "该模块还没有填写数据流，请先载入示例或手动填写后再分析。" });
+  }
+
+  try {
+    const upstream = await callQwen(TEXT_MODEL, [
+      { role: "system", content: MODULE_SYSTEM_PROMPT },
+      { role: "user", content: buildModuleText(body) }
+    ]);
+
+    if (upstream.status !== 200) {
+      console.error("[analyze-module] 上游返回", upstream.status);
+      return res.status(upstream.status).json({
+        ok: false,
+        error: upstreamMessage(upstream.status, upstream.data)
+      });
+    }
+
+    const raw = pickContent(upstream.data);
+    if (!raw) {
+      return res.status(502).json({ ok: false, error: "模型没有返回内容，请稍后重试。" });
+    }
+
+    return res.json({
+      ok: true,
+      module: module.name,
+      model: TEXT_MODEL,
+      structured: extractJson(raw),
+      raw: extractJson(raw) ? "" : raw
+    });
+  } catch (err) {
+    console.error("[analyze-module] 失败：", err.message);
+    if (err.code === "NO_KEY") {
+      return res.status(503).json({
+        ok: false,
+        error: "服务端还没有配置千问 API Key。请在 .env（或 Render 环境变量）里填写 QWEN_API_KEY 后重启服务。"
+      });
+    }
+    if (err.code === "ECONNABORTED") {
+      return res.status(504).json({ ok: false, error: "模块分析超时，请稍后重试。" });
+    }
+    return res.status(502).json({
+      ok: false,
+      error: "模块分析失败：" + (err.message || "网络异常") + "，可稍后重试。"
+    });
+  }
+});
+
 app.post("/api/analyze-topology", async function (req, res) {
   const body = req.body || {};
   const payload = {

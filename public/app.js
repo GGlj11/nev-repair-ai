@@ -698,6 +698,7 @@ function saveTopoState() {
           codes: node.codes || [],
           note: node.note || "",
           chargeMode: node.chargeMode || "unplugged",
+          moduleAnalysis: node.moduleAnalysis || null,
           dataFlow: node.dataFlow || []
         });
       });
@@ -736,6 +737,7 @@ function restoreTopoState() {
       node.codes = Array.isArray(item.codes) ? item.codes.slice() : [];
       node.note = item.note || "";
       node.chargeMode = item.chargeMode || "unplugged";
+      node.moduleAnalysis = item.moduleAnalysis || null;
       node.dataFlow = Array.isArray(item.dataFlow) ? cloneJson(item.dataFlow) : [];
       restored += 1;
     });
@@ -953,11 +955,13 @@ function openNodeDrawer(id) {
   topo.drawer = {
     id: id,
     name: found.node.name,
+    segment: found.segment.name,
     status: found.node.status,
     faultCount: found.node.faultCount || 0,
     codesText: (found.node.codes || []).join(", "),
     note: found.node.note || "",
     chargeMode: found.node.chargeMode || "unplugged",
+    analysis: found.node.moduleAnalysis ? cloneJson(found.node.moduleAnalysis) : null,
     dataFlow: cloneJson(flowRows(found.node))
   };
 
@@ -975,9 +979,151 @@ function openNodeDrawer(id) {
   renderStatusPicker();
   renderChargeModePicker();
   renderFlowRows();
+  renderModuleAnalysis();
   renderTopoBoard();
   $("#nodeDrawer").classList.remove("hidden");
   document.body.style.overflow = "hidden";
+}
+
+/* ---------------- 单模块 AI 分析 ---------------- */
+function setModuleAiHtml(html) {
+  var el = $("#moduleAiBody");
+  if (el) el.innerHTML = html;
+}
+
+function moduleAnalysisText() {
+  var a = topo.drawer && topo.drawer.analysis;
+  if (!a || a.loading || a.error) return "";
+  var s = a.structured || {};
+  if (!s || !Object.keys(s).length) return a.raw || "";
+  var lines = [];
+  lines.push("【" + topo.drawer.name + "】工况：" + chargeModeLabel(a.chargeMode || (topo.drawer && topo.drawer.chargeMode)));
+  if (s.overall) lines.push("结论：" + s.overall);
+  if (s.summary) lines.push("摘要：" + s.summary);
+  (s.abnormalItems || []).forEach(function (item) {
+    lines.push("- 异常 " + (item.parameter || "") + " " + (item.value || "") +
+      (item.reference ? "（参考：" + item.reference + "）" : "") +
+      "：" + (item.reason || item.judgement || ""));
+  });
+  (s.contradictions || []).forEach(function (t) { lines.push("- 矛盾：" + t); });
+  (s.causes || []).forEach(function (t) { lines.push("- 可能原因：" + t); });
+  (s.nextSteps || []).forEach(function (t, i) { lines.push((i + 1) + ". " + t); });
+  if (s.safety) lines.push("安全：" + s.safety);
+  return lines.join("\n");
+}
+
+function renderModuleAnalysis() {
+  if (!topo.drawer) return;
+  var a = topo.drawer.analysis;
+  if (!a) {
+    setModuleAiHtml('<p class="module-ai-idle">选择工况后点“载入示例”会自动分析当前模块；手动改完数据可点“重新分析当前模块”。</p>');
+    return;
+  }
+  if (a.loading) {
+    setModuleAiHtml('<p class="module-ai-loading">AI 正在分析 ' + escapeHtml(topo.drawer.name) + '…</p>');
+    return;
+  }
+  if (a.error) {
+    setModuleAiHtml('<p class="module-ai-error">当前模块分析失败，可稍后重试。</p>' +
+      (a.message ? '<p class="module-ai-sub">' + escapeHtml(a.message) + "</p>" : ""));
+    return;
+  }
+
+  var s = a.structured || {};
+  if (!s || !Object.keys(s).length) {
+    setModuleAiHtml('<pre class="module-ai-raw">' + escapeHtml(a.raw || "模型未返回结构化内容") + "</pre>");
+    return;
+  }
+
+  var html = [];
+  html.push('<div class="module-ai-head">' +
+    '<span class="module-ai-badge">' + escapeHtml(chargeModeLabel(a.chargeMode)) + "</span>" +
+    '<span class="module-ai-overall is-' + escapeHtml(s.overall === "正常" ? "ok" : (s.overall === "数据不足" ? "na" : "bad")) + '">' +
+    escapeHtml(s.overall || "结论未知") + "</span></div>");
+  if (s.summary) html.push('<p class="module-ai-summary">' + escapeHtml(s.summary) + "</p>");
+  if ((s.abnormalItems || []).length) {
+    html.push('<p class="module-ai-label">异常 / 矛盾项</p><ul class="module-ai-list">');
+    s.abnormalItems.forEach(function (item) {
+      html.push("<li><b>" + escapeHtml(item.parameter || "") + "</b> " + escapeHtml(String(item.value || "")) +
+        (item.reference ? '<span class="module-ai-ref">参考 ' + escapeHtml(item.reference) + "</span>" : "") +
+        "：" + escapeHtml(item.reason || item.judgement || "") + "</li>");
+    });
+    html.push("</ul>");
+  }
+  if ((s.contradictions || []).length) {
+    html.push('<p class="module-ai-label">工况矛盾点</p><ul class="module-ai-list">');
+    s.contradictions.forEach(function (t) { html.push("<li>" + escapeHtml(t) + "</li>"); });
+    html.push("</ul>");
+  }
+  if ((s.causes || []).length) {
+    html.push('<p class="module-ai-label">可能原因</p><ul class="module-ai-list">');
+    s.causes.forEach(function (t) { html.push("<li>" + escapeHtml(t) + "</li>"); });
+    html.push("</ul>");
+  }
+  if ((s.nextSteps || []).length) {
+    html.push('<p class="module-ai-label">下一步</p><ol class="module-ai-list">');
+    s.nextSteps.forEach(function (t) { html.push("<li>" + escapeHtml(t) + "</li>"); });
+    html.push("</ol>");
+  }
+  if (s.safety) html.push('<p class="module-ai-safety">' + escapeHtml(s.safety) + "</p>");
+  setModuleAiHtml(html.join(""));
+}
+
+function runModuleAnalysis() {
+  if (!topo.drawer) return;
+  var rows = topo.drawer.dataFlow.filter(function (row) {
+    return row && String(row.value == null ? "" : row.value).trim() !== "";
+  });
+  if (!rows.length) {
+    toast("先填写至少一项数据流（可点“载入示例”）");
+    return;
+  }
+
+  var codes = $("#drawerCodes").value.split(/[,，、;；\s]+/).filter(Boolean);
+  var faultCount = parseInt($("#drawerFaultCount").value, 10);
+
+  topo.drawer.analysis = { loading: true, chargeMode: topo.drawer.chargeMode };
+  renderModuleAnalysis();
+
+  apiFetch("/api/analyze-module", {
+    method: "POST",
+    timeout: 130000,
+    body: {
+      vehicle: readVehicleInputs(),
+      module: {
+        name: topo.drawer.name,
+        segment: topo.drawer.segment,
+        status: topo.drawer.status,
+        faultCount: isNaN(faultCount) || faultCount < 0 ? 0 : faultCount,
+        codes: codes,
+        note: $("#drawerNote").value.trim()
+      },
+      chargeMode: topo.drawer.chargeMode,
+      dataFlow: rows.map(function (row) {
+        return {
+          name: String(row.name || "").trim(),
+          value: String(row.value == null ? "" : row.value).trim(),
+          unit: String(row.unit || "").trim(),
+          range: String(row.range || "").trim(),
+          note: String(row.note || "").trim()
+        };
+      })
+    }
+  }).then(function (data) {
+    if (!topo.drawer) return;
+    topo.drawer.analysis = {
+      chargeMode: topo.drawer.chargeMode,
+      at: Date.now(),
+      structured: data.structured || null,
+      raw: data.raw || ""
+    };
+    renderModuleAnalysis();
+    toast("当前模块分析完成");
+  }).catch(function (err) {
+    if (!topo.drawer) return;
+    topo.drawer.analysis = { error: true, message: err && err.message ? err.message : "网络异常" };
+    renderModuleAnalysis();
+  });
 }
 
 function renderChargeModePicker() {
@@ -1039,6 +1185,9 @@ function saveDrawer() {
     .filter(Boolean);
 
   node.note = $("#drawerNote").value.trim();
+  node.moduleAnalysis = topo.drawer.analysis && !topo.drawer.analysis.loading
+    ? cloneJson(topo.drawer.analysis)
+    : (found.node.moduleAnalysis || null);
   node.dataFlow = topo.drawer.dataFlow
     .filter(function (row) {
       return row && (String(row.name || "").trim() || String(row.value || "").trim() ||
@@ -2423,10 +2572,21 @@ function bindEvents() {
     topo.drawer.dataFlow = cloneJson(source);
     renderFlowRows();
     toast(scenario
-      ? "已按“" + chargeModeLabel(mode) + "”载入正常参考值，可直接修改"
+      ? "已按“" + chargeModeLabel(mode) + "”载入正常参考值，正在分析当前模块"
       : (sample && sample.length
-        ? "该模块按默认正常参考值载入，可手动修改"
+        ? "该模块按默认正常参考值载入，正在分析当前模块"
         : "已填入参考参数名，请填写数值"));
+    runModuleAnalysis();
+  });
+
+  $("#btnReanalyzeModule").addEventListener("click", runModuleAnalysis);
+  $("#btnCopyModuleAi").addEventListener("click", function () {
+    var text = moduleAnalysisText();
+    if (!text) {
+      toast("还没有可复制的模块分析结果");
+      return;
+    }
+    copyText(text, "模块分析结果已复制");
   });
 
   $("#drawerSaveBtn").addEventListener("click", saveDrawer);
