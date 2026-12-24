@@ -1,0 +1,19 @@
+{
+  "name": "nev-repair-diagnosis",
+  "version": "1.0.0",
+  "private": true,
+  "description": "新能源汽车维修案例库与智能诊断辅助（Express + 阿里云百炼千问代理）",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "axios": "^1.7.9",
+    "cors": "^2.8.5",
+    "express": "^4.21.2"
+  }
+}

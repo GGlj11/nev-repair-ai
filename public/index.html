@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#12161c" />
+  <meta name="description" content="新能源汽车维修案例库与智能诊断辅助：比亚迪诊断仪拓扑图交互、数据流录入、AI 综合分析、高压安全清单。" />
+  <title>新能源维修案例库 · 智能诊断助手</title>
+  <link rel="stylesheet" href="style.css?v=20261224c" />
+</head>
+<body>
+
+<!-- ============ 服务唤醒遮罩 ============ -->
+<div id="wakeOverlay" class="wake-overlay is-hidden" aria-live="polite">
+  <div class="wake-box">
+    <div class="wake-badge">WAKE UP</div>
+    <h2 class="wake-title">服务唤醒中，请稍候</h2>
+    <p class="wake-desc">
+      免费服务器休眠后首次访问需要约 30 秒启动，页面会自动重试，请不要关闭。
+    </p>
+    <div class="wake-bar"><span id="wakeBar"></span></div>
+    <p class="wake-meta"><span id="wakeStatus">正在连接服务器…</span><span id="wakeTimer">0s</span></p>
+    <button id="wakeRetryBtn" class="btn btn-ghost hidden" type="button">立即重试</button>
+  </div>
+</div>
+
+<div id="app" class="app">
+
+  <!-- ============ 顶部导航 ============ -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark">NEV</span>
+        <span class="brand-text">
+          <strong>新能源维修案例库</strong>
+          <small>拓扑 · 数据流 · AI 诊断</small>
+        </span>
+      </div>
+      <nav class="nav" id="nav">
+        <button class="nav-btn is-active" data-view="cases" type="button">案例库</button>
+        <button class="nav-btn" data-view="diagnose" type="button">拓扑分析</button>
+        <button class="nav-btn" data-view="chat" type="button">AI 问诊</button>
+        <button class="nav-btn" data-view="safety" type="button">高压安全</button>
+        <button class="nav-btn" data-view="newcase" type="button">新增案例</button>
+      </nav>
+      <div class="status-pill" id="statusPill">
+        <i class="dot"></i><span id="statusText">连接中</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+
+    <!-- ================= 案例库 ================= -->
+    <section class="view is-active" id="view-cases">
+
+      <div class="hv-banner">
+        <span class="hv-icon">⚡</span>
+        <div>
+          <strong>高压安全免责声明</strong>
+          <p>新能源车高压系统危险。必须由持证专业人员操作：断电 → 等待放电 → 验电 → 绝缘防护。严禁非专业人员拆解高压部件。</p>
+        </div>
+        <button class="btn btn-mini" data-goto="safety" type="button">查看清单</button>
+      </div>
+
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">维修案例库</p>
+          <h1>按车型、系统、故障码，找到能照着做的排查流程</h1>
+          <p class="hero-sub">内置 20 个新能源实车案例，覆盖动力电池、充电、电驱、网络拓扑与底盘电控。支持关键词搜索与多维度筛选。</p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" data-goto="diagnose" type="button">进入拓扑 + 数据流分析</button>
+            <button class="btn btn-line" data-goto="chat" type="button">AI 问诊</button>
+          </div>
+        </div>
+        <div class="hero-stats">
+          <div class="stat"><strong id="statCases">--</strong><span>案例总数</span></div>
+          <div class="stat"><strong id="statBrands">--</strong><span>覆盖品牌</span></div>
+          <div class="stat"><strong id="statSystems">--</strong><span>系统分类</span></div>
+        </div>
+      </section>
+
+      <section class="panel filters">
+        <div class="search-row">
+          <label class="search-box">
+            <span class="search-icon">⌕</span>
+            <input id="searchInput" type="search" placeholder="搜车型、现象、故障码，如 P0AA6 / 绝缘 / 无法上电" autocomplete="off" />
+          </label>
+          <button id="resetFilterBtn" class="btn btn-line btn-sm" type="button">重置</button>
+        </div>
+        <div class="filter-group">
+          <span class="filter-label">品牌</span>
+          <div class="chips" id="brandChips"></div>
+        </div>
+        <div class="filter-group">
+          <span class="filter-label">系统</span>
+          <div class="chips" id="systemChips"></div>
+        </div>
+        <div class="filter-group" id="codeGroup">
+          <span class="filter-label">故障码</span>
+          <div class="chips" id="codeChips"></div>
+        </div>
+        <div class="filter-group" id="tagGroup">
+          <span class="filter-label">标签</span>
+          <div class="chips" id="tagChips"></div>
+        </div>
+        <p class="filter-count" id="filterCount">共 0 条案例</p>
+      </section>
+
+      <div class="case-grid" id="caseGrid"></div>
+      <div class="empty-state hidden" id="casesEmpty">
+        <p>没有匹配的案例。换个关键词，或点“重置”看看全部案例。</p>
+        <button class="btn btn-line btn-sm" id="emptyResetBtn" type="button">查看全部案例</button>
+      </div>
+    </section>
+
+    <!-- ================= 拓扑分析 ================= -->
+    <section class="view" id="view-diagnose">
+
+      <div class="hv-banner">
+        <span class="hv-icon">⚡</span>
+        <div>
+          <strong>分析前请先确认高压安全</strong>
+          <p>AI 只给出排查思路，不替代维修手册与现场判断。涉及高压部件必须断电、放电、验电、绝缘防护。</p>
+        </div>
+        <button class="btn btn-mini" data-goto="safety" type="button">安全清单</button>
+      </div>
+
+      <section class="page-head">
+        <h1>诊断仪拓扑 + 数据流综合分析</h1>
+        <p>先点拓扑里的模块，手改状态、填故障码、录入数据流；再让 AI 区分“有故障码 / 无故障码但数据流异常 / 无应答”三类问题，给出排查顺序。</p>
+      </section>
+
+      <section class="panel topo-vehicle">
+        <div class="topo-vehicle-head">
+          <div class="topo-vehicle-title">
+            <p class="topo-kicker">当前诊断车型（可编辑）</p>
+            <input id="inputVehicleName" class="vehicle-name-input" type="text" placeholder="如 比亚迪 秦 PLUS EV 2021" autocomplete="off" />
+          </div>
+          <button id="btnPresetTopo" class="btn btn-line btn-sm" type="button">载入诊断仪原图示例</button>
+        </div>
+
+        <div class="vehicle-grid">
+          <label class="field">
+            <span>VIN</span>
+            <input id="inputVin" type="text" placeholder="LGXCE6CB3P0555679" autocomplete="off" />
+          </label>
+          <label class="field">
+            <span>诊断版本</span>
+            <input id="inputDiagVersion" type="text" placeholder="V10.50" autocomplete="off" />
+          </label>
+          <label class="field">
+            <span>故障码总数</span>
+            <div class="inline-input">
+              <input id="inputFaultTotal" type="number" min="0" inputmode="numeric" placeholder="0" />
+              <button class="btn btn-line btn-mini" id="btnCountFaults" type="button">按角标统计</button>
+            </div>
+          </label>
+          <div class="topo-counter">
+            <span class="topo-counter-item">已改状态 <b id="topoChanged">0 个</b></span>
+            <span class="topo-counter-item">已录数据流 <b id="topoFlowCount">0 项</b></span>
+          </div>
+        </div>
+        <div class="topo-legend" id="topoLegend"></div>
+      </section>
+
+      <section class="panel desc-panel">
+        <h2 class="panel-title">主要故障描述（越具体越准）</h2>
+        <div class="form-grid">
+          <label class="field field-wide">
+            <span>故障现象（重点填写：能否上电、仪表提示、出现条件、冷车/热车、偶发/常发）</span>
+            <textarea id="topoSymptom" rows="3" placeholder="如：能上电正常行驶，仪表偶报“请检查 ESP / 电子驻车”，冷车更明显；或某模块无故障码但数据流异常"></textarea>
+          </label>
+          <label class="field field-wide">
+            <span>已知故障码</span>
+            <input id="topoCodes" type="text" placeholder="如 C0035、U0121，或 IPB/BSC 1 个、DMCU 2 个" />
+          </label>
+          <label class="field field-wide">
+            <span>维修历史 / 已做过的操作</span>
+            <textarea id="topoHistory" rows="2" placeholder="如：已换左前轮速传感器，清码后跑 3km 又出现；未拆过 IPB"></textarea>
+          </label>
+        </div>
+        <p class="hint">这三项是 AI 判断的主要依据，会和拓扑状态、数据流、电路图一起提交。</p>
+      </section>
+
+      <!-- 第一步：初次诊断 -->
+      <section class="panel step-panel" id="stepInitial">
+        <div class="step-head">
+          <span class="step-badge">1</span>
+          <div>
+            <h2 class="panel-title">初次诊断 AI</h2>
+            <p class="hint">先让 AI 告诉你该读哪些数据流。只提交车型、拓扑状态和上面的故障描述，不上传图片。</p>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-block" id="btnInitialDiagnose" type="button">初次诊断 AI（先让 AI 告诉你要读哪些数据流）</button>
+        <div class="analyze-loading hidden" id="initialLoading">
+          <div class="spinner"></div>
+          <p>AI 初诊中，约 20~60 秒，请勿刷新…</p>
+        </div>
+        <div class="analyze-error hidden" id="initialError"></div>
+        <div class="initial-result hidden" id="initialResult">
+          <div class="result-toolbar">
+            <span class="result-model" id="initialModel"></span>
+            <div class="result-actions">
+              <button class="btn btn-line btn-sm" id="btnSpeakInitial" type="button">语音播报</button>
+              <button class="btn btn-line btn-sm" id="btnCopyInitial" type="button">复制结果</button>
+            </div>
+          </div>
+          <div id="initialResultBody" class="result-body"></div>
+        </div>
+      </section>
+
+      <!-- 第二步：数据流输入 + 再次分析 -->
+      <section class="panel step-panel" id="stepFlows">
+        <div class="step-head">
+          <span class="step-badge">2</span>
+          <div>
+            <h2 class="panel-title">按 AI 建议输入数据流</h2>
+            <p class="hint">把读到的数据流填在下面；没实测也可以先填“待测”，并在备注里写明未实测。</p>
+          </div>
+        </div>
+        <div class="flow-toolbar">
+          <button class="btn btn-line btn-sm" id="btnGenFlowRows" type="button">按初次 AI 建议生成输入行</button>
+          <button class="btn btn-line btn-sm" id="btnAddFlowRow" type="button">＋ 手动加一行</button>
+          <button class="btn btn-line btn-sm" id="btnClearManualFlows" type="button">清空手动数据流</button>
+        </div>
+        <div class="flow-rows" id="manualFlowRows"></div>
+        <details class="paste-box">
+          <summary>粘贴多行文本并解析</summary>
+          <textarea id="manualFlowPaste" rows="5" placeholder="每行一条，支持竖线/逗号/制表符：&#10;OBC|CP 电压|6.0|V|握手正常&#10;BMS|压差|380|mV|偏大&#10;VCU,充电允许标志位,允许,,&#10;也支持简写：BMS 压差=380mV"></textarea>
+          <div class="row-actions">
+            <button class="btn btn-line btn-sm" id="btnParsePaste" type="button">解析并添加</button>
+            <button class="btn btn-line btn-sm" id="btnPasteDemo" type="button">填入示例格式</button>
+          </div>
+        </details>
+        <button class="btn btn-primary btn-block" id="btnAnalyzeTopo2" type="button">再次 AI 分析（结合数据流）</button>
+        <p class="hint small">提交内容：车型信息 + 手动数据流 + 拓扑模块数据流 + 导入数据流 + 已上传电路图。</p>
+      </section>
+
+      <!-- 第三步：电路图与数据流导入 -->
+      <section class="panel circuit-panel step-panel" id="stepCircuit">
+        <div class="step-head">
+          <span class="step-badge">3</span>
+          <div>
+            <h2 class="panel-title">可选：上传电路图 / 线束图 / 针脚图</h2>
+            <p class="hint">未上传时仅基于拓扑与数据流分析；上传后可给出保险丝、继电器、插头针脚、CAN 线、搭铁点的电路级判断。上传后请再点一次“再次 AI 分析”。</p>
+          </div>
+        </div>
+        <div class="uploader mt-sm" id="dropZone">
+          <input type="file" id="fileInput" accept="image/*" multiple hidden />
+          <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden />
+          <div class="uploader-empty" id="uploaderEmpty">
+            <div class="uploader-icon">🔌</div>
+            <p class="uploader-main">拍照或选择电路图 / 线束图 / 针脚图（最多 4 张）</p>
+            <p class="uploader-tip">自动压缩到 500KB 以内，支持手机拍照，可一次选多张，配合拓扑状态和数据流一起分析</p>
+            <div class="uploader-actions">
+              <button class="btn btn-primary btn-sm" id="pickFileBtn" type="button">选择电路图</button>
+              <button class="btn btn-line btn-sm" id="pickCameraBtn" type="button">拍照上传</button>
+            </div>
+          </div>
+          <div class="uploader-preview hidden" id="uploaderPreview">
+            <div class="shot-gallery" id="shotGallery"></div>
+            <div class="preview-bar">
+              <span id="previewMeta" class="preview-meta"></span>
+              <div class="preview-actions">
+                <button class="btn btn-line btn-sm" id="addMoreBtn" type="button">继续添加</button>
+                <button class="btn btn-line btn-sm" id="clearImagesBtn" type="button">清空全部</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flow-import">
+          <h3 class="sub-title">数据流导入（JSON / CSV / TXT）</h3>
+          <div class="flow-toolbar">
+            <button class="btn btn-line btn-sm" id="btnPickFlowFile" type="button">导入数据流文件</button>
+            <input type="file" id="flowFileInput" accept=".json,.csv,.txt,text/plain" hidden />
+            <button class="btn btn-line btn-sm" id="btnImportFlowSample" type="button">导入示例数据流</button>
+            <button class="btn btn-line btn-sm" id="btnClearImportedFlows" type="button">清空导入</button>
+          </div>
+          <textarea id="flowImportPaste" rows="4" placeholder="也可直接粘贴 JSON / CSV / TXT 数据流，例如：&#10;模块,参数,数值,单位,备注&#10;OBC,CP 电压,6.0,V,握手正常"></textarea>
+          <div class="row-actions">
+            <button class="btn btn-primary btn-sm" id="btnParseImport" type="button">解析导入</button>
+          </div>
+          <p class="hint small" id="flowImportMeta">尚未导入数据流</p>
+        </div>
+      </section>
+
+      <div class="topo-toolbar">
+        <button class="btn btn-line btn-sm" id="btnResetTopo" type="button">重置拓扑</button>
+        <button class="btn btn-line btn-sm" id="btnClearFlows" type="button">清空模块数据流</button>
+        <button class="btn btn-line btn-sm" id="btnLoadSamples" type="button">导入示例数据流（模块）</button>
+      </div>
+
+      <section class="panel topo-panel">
+        <div class="topo-scroll">
+          <div class="topo-board" id="topoBoard"></div>
+        </div>
+        <p class="topo-hint">提示：点击任意模块可修改状态、填故障码、录入数据流；手机可左右滑动查看完整网络拓扑。</p>
+      </section>
+
+      <section class="panel topo-submit-row-panel">
+        <div class="topo-submit-row">
+          <p class="hint">每次分析约 15~90 秒。数据流填得越全，结论越可靠；未上传电路图时仅基于拓扑与数据流分析。</p>
+          <button class="btn btn-primary" id="btnAnalyzeTopo3" type="button">再次 AI 分析（结合数据流）</button>
+        </div>
+      </section>
+
+      <section class="panel" id="topoResultPanel">
+        <h2 class="panel-title">AI 综合分析结果</h2>
+        <div class="analyze-idle" id="topoResultIdle">
+          <p class="idle-big">还没有分析结果</p>
+          <p class="idle-tip">建议顺序：① 填故障描述 → 点“初次诊断 AI”拿到要读的数据流清单 → ② 把实测数据流填进第二步 → 点“再次 AI 分析” → ③ 需要电路级结论时再上传电路图并重复第二步。</p>
+        </div>
+        <div class="analyze-loading hidden" id="topoResultLoading">
+          <div class="spinner"></div>
+          <p id="topoLoadingText">正在分析拓扑与数据流…</p>
+          <p class="idle-tip">模型会先判断数据流是否超范围，再给排查顺序，请勿刷新页面。</p>
+        </div>
+        <div class="analyze-result hidden" id="topoResult">
+          <div class="result-toolbar">
+            <span class="result-model" id="topoResultModel"></span>
+            <div class="result-actions">
+              <button class="btn btn-line btn-sm" id="btnSpeakTopo" type="button">语音播报步骤</button>
+              <button class="btn btn-line btn-sm" id="btnCopyTopo" type="button">复制结果</button>
+            </div>
+          </div>
+          <div id="topoResultBody" class="result-body"></div>
+        </div>
+        <div class="analyze-error hidden" id="topoResultError"></div>
+      </section>
+    </section>
+
+    <!-- ================= AI 问诊 ================= -->
+    <section class="view" id="view-chat">
+      <section class="page-head">
+        <h1>AI 维修助手 · 问诊</h1>
+        <p>像跟师傅聊天一样描述故障：车型、现象、故障码、数据流。支持多轮追问，可一键语音播报排查步骤。</p>
+      </section>
+
+      <div class="chat-layout">
+        <aside class="panel chat-side">
+          <h2 class="panel-title">车辆信息</h2>
+          <label class="field">
+            <span>品牌</span>
+            <input id="cBrand" type="text" placeholder="如 特斯拉" />
+          </label>
+          <label class="field">
+            <span>车型 / 年份</span>
+            <input id="cModel" type="text" placeholder="如 Model 3 2021" />
+          </label>
+          <label class="field">
+            <span>故障码</span>
+            <input id="cCodes" type="text" placeholder="如 P0AA6" />
+          </label>
+          <label class="field">
+            <span>故障现象</span>
+            <textarea id="cSymptom" rows="3" placeholder="如：行驶中报电气系统故障，进入限功率"></textarea>
+          </label>
+          <label class="field">
+            <span>数据流 / 实测值</span>
+            <textarea id="cData" rows="3" placeholder="如：绝缘电阻 80kΩ，母线 396V"></textarea>
+          </label>
+          <div class="side-actions">
+            <button class="btn btn-line btn-sm" id="clearChatBtn" type="button">清空会话</button>
+          </div>
+          <p class="side-tip">信息填写后会随每次提问一起发送，帮助 AI 更准确地判断。</p>
+        </aside>
+
+        <section class="panel chat-main">
+          <div class="chat-log" id="chatLog">
+            <div class="msg msg-ai">
+              <div class="msg-bubble">
+                <p>你好，我是新能源维修助手。请把车型、故障现象、故障码告诉我，比如：</p>
+                <p class="msg-quote">2021 款秦 PLUS EV，能上电，拓扑扫描 IPB 报 1 个故障、DMCU 报 2 个，其余绿色，怎么查？</p>
+                <p>我会按“供电搭铁 → 网络通信 → 模块 → 执行器”的顺序给你排查步骤。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="quick-row" id="quickRow">
+            <button class="quick-chip" type="button">绝缘故障怎么分段排查？</button>
+            <button class="quick-chip" type="button">拓扑图灰色节点代表什么？</button>
+            <button class="quick-chip" type="button">无故障码但压差异常怎么查？</button>
+            <button class="quick-chip" type="button">12V 亏电如何测暗电流？</button>
+          </div>
+
+          <div class="composer">
+            <textarea id="chatInput" rows="2" placeholder="描述故障，或追问上一条方案…（Ctrl+Enter 发送）"></textarea>
+            <div class="composer-actions">
+              <label class="switch">
+                <input type="checkbox" id="autoSpeak" />
+                <span>自动播报回复</span>
+              </label>
+              <button class="btn btn-primary" id="sendBtn" type="button">发送</button>
+            </div>
+          </div>
+          <div class="chat-status hidden" id="chatStatus">
+            <span class="spinner spinner-sm"></span><span id="chatStatusText">AI 正在思考…</span>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ================= 高压安全 ================= -->
+    <section class="view" id="view-safety">
+      <section class="page-head">
+        <h1>新能源高压安全</h1>
+        <p>高压系统（通常 300~800V）可致命。以下内容为基础作业规范，具体以车型维修手册与厂家要求为准。</p>
+      </section>
+
+      <div class="safety-grid">
+        <section class="panel safety-warn">
+          <h2 class="panel-title">六条铁律</h2>
+          <ol class="safety-rules">
+            <li><strong>持证上岗</strong>：高压作业必须由经过培训并取得资质的人员完成，一人作业、一人监护。</li>
+            <li><strong>先断电</strong>：关闭点火，断开 12V 负极，拔高压维修开关（Service Disconnect）。</li>
+            <li><strong>等放电</strong>：断开后等待 5~10 分钟，让电容充分放电，按厂家规定时间执行。</li>
+            <li><strong>必验电</strong>：用符合量程的万用表/验电器在高压端子验证无电压后才可作业。</li>
+            <li><strong>全防护</strong>：1000V 绝缘手套（使用前做充气检查）、绝缘鞋、护目镜、绝缘工具。</li>
+            <li><strong>设警戒</strong>：作业区放置“高压危险”标识与隔离带，禁止无关人员靠近。</li>
+          </ol>
+          <div class="danger-note">
+            <strong>严禁</strong>：带电插拔高压插头、用试灯测高压、佩戴金属饰品作业、单人拆解电池包、用普通胶带修补高压线束。
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2 class="panel-title">标准操作检查清单</h2>
+          <p class="hint">逐项勾选，完成后自动保存在本机浏览器。</p>
+          <ul class="checklist" id="safetyChecklist"></ul>
+          <div class="checklist-foot">
+            <span id="checklistCount">0 / 0 项已完成</span>
+            <button class="btn btn-line btn-sm" id="resetChecklistBtn" type="button">重置清单</button>
+          </div>
+        </section>
+      </div>
+
+      <section class="panel">
+        <h2 class="panel-title">事故与急救要点</h2>
+        <div class="emergency-grid">
+          <div class="emergency-card">
+            <h3>触电</h3>
+            <p>先切断电源或用绝缘物分离伤者，禁止徒手拉拽；立即拨打 120，必要时进行心肺复苏。</p>
+          </div>
+          <div class="emergency-card">
+            <h3>电池起火</h3>
+            <p>远离车辆并报警，告知是动力电池火灾；使用大量水冷却，禁止靠近冒烟电池包，注意复燃。</p>
+          </div>
+          <div class="emergency-card">
+            <h3>电解液泄漏</h3>
+            <p>佩戴防护用品，避免直接接触；用干燥吸附材料收集，按危废处理，作业区保持通风。</p>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ================= 新增案例 ================= -->
+    <section class="view" id="view-newcase">
+      <section class="page-head">
+        <h1>新增维修案例</h1>
+        <p>把修过的车沉淀成案例，下次遇到同类故障可以直接搜到。保存后立即出现在案例库中。</p>
+      </section>
+
+      <form class="panel form-grid" id="newCaseForm">
+        <label class="field field-wide">
+          <span>案例标题 <b class="req">*</b></span>
+          <input id="nTitle" type="text" placeholder="如：汉EV 快充跳枪，充电口 S- 针脚虚接" required />
+        </label>
+        <label class="field">
+          <span>品牌</span>
+          <input id="nBrand" type="text" placeholder="如 比亚迪" />
+        </label>
+        <label class="field">
+          <span>车型</span>
+          <input id="nModel" type="text" placeholder="如 汉 EV" />
+        </label>
+        <label class="field">
+          <span>年份</span>
+          <input id="nYear" type="text" inputmode="numeric" placeholder="如 2022" />
+        </label>
+        <label class="field">
+          <span>系统分类（可多选，逗号分隔）</span>
+          <input id="nSystems" type="text" placeholder="动力电池/BMS, OBC充电" />
+        </label>
+        <label class="field field-wide">
+          <span>故障现象 <b class="req">*</b></span>
+          <textarea id="nSymptom" rows="2" placeholder="客户描述 + 你观察到的现象" required></textarea>
+        </label>
+        <label class="field field-wide">
+          <span>故障码（逗号分隔）</span>
+          <input id="nCodes" type="text" placeholder="U0121, C0035" />
+        </label>
+        <label class="field field-wide">
+          <span>拓扑 / 故障码说明</span>
+          <textarea id="nTopology" rows="2" placeholder="网段、节点颜色含义、相关模块位置"></textarea>
+        </label>
+        <label class="field field-wide">
+          <span>诊断思路</span>
+          <textarea id="nDiagnosis" rows="2" placeholder="你是怎么缩小范围的"></textarea>
+        </label>
+        <label class="field field-wide">
+          <span>排查步骤（每行一步）</span>
+          <textarea id="nSteps" rows="4" placeholder="1. 测 12V 电压…&#10;2. 读故障码…"></textarea>
+        </label>
+        <label class="field field-wide">
+          <span>维修结果</span>
+          <textarea id="nResult" rows="2" placeholder="最终原因与处理方式"></textarea>
+        </label>
+        <label class="field field-wide">
+          <span>安全注意事项</span>
+          <textarea id="nSafety" rows="2" placeholder="高压、举升、制动等安全提醒"></textarea>
+        </label>
+        <label class="field field-wide">
+          <span>标签（逗号分隔）</span>
+          <input id="nTags" type="text" placeholder="CAN通信, 快充, 比亚迪" />
+        </label>
+
+        <div class="form-foot">
+          <button class="btn btn-primary" id="saveCaseBtn" type="submit">保存案例</button>
+          <button class="btn btn-line" type="reset">清空表单</button>
+          <span class="form-note" id="newCaseNote"></span>
+        </div>
+      </form>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <p>新能源维修案例库 · AI 辅助诊断</p>
+    <p class="footer-warn">本工具输出仅供技师参考，不替代厂家维修手册、诊断仪数据与现场判断。高压作业必须持证操作。</p>
+  </footer>
+</div>
+
+<!-- ============ 模块编辑抽屉 ============ -->
+<div class="drawer hidden" id="nodeDrawer">
+  <div class="drawer-mask" data-close="1"></div>
+  <div class="drawer-card" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <div class="drawer-head">
+      <div class="drawer-title-wrap">
+        <p class="drawer-kicker" id="drawerKicker">模块</p>
+        <h2 id="drawerTitle">模块名称</h2>
+      </div>
+      <button class="icon-btn" id="drawerCloseBtn" type="button" aria-label="关闭">✕</button>
+    </div>
+
+    <div class="drawer-body">
+      <div class="drawer-section">
+        <h3 class="drawer-h">当前状态</h3>
+        <div class="status-picker" id="statusPicker">
+          <button class="status-opt is-normal" data-status="normal" type="button">正常</button>
+          <button class="status-opt is-fault" data-status="fault" type="button">有故障</button>
+          <button class="status-opt is-noresp" data-status="noresp" type="button">无应答</button>
+          <button class="status-opt is-unscanned" data-status="unscanned" type="button">未扫描</button>
+        </div>
+      </div>
+
+      <div class="drawer-section" id="faultBox">
+        <h3 class="drawer-h">故障码</h3>
+        <div class="fault-row">
+          <label class="field">
+            <span>故障数量（角标）</span>
+            <input id="drawerFaultCount" type="number" min="0" max="99" inputmode="numeric" />
+          </label>
+          <label class="field">
+            <span>故障码（逗号分隔，可留空）</span>
+            <input id="drawerCodes" type="text" placeholder="如 C0035, U0121" />
+          </label>
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <div class="drawer-h-row">
+          <h3 class="drawer-h">数据流录入</h3>
+          <div class="drawer-h-actions">
+            <button class="btn btn-line btn-mini" id="btnLoadNodeSample" type="button">载入示例</button>
+            <button class="btn btn-line btn-mini" id="btnAddFlowRow" type="button">＋ 添加一行</button>
+          </div>
+        </div>
+        <p class="drawer-tip" id="drawerFlowTip">可自由填写任意参数名与数值。</p>
+        <div class="flow-table" id="flowTable"></div>
+      </div>
+
+      <div class="drawer-section">
+        <h3 class="drawer-h">该模块备注</h3>
+        <textarea id="drawerNote" rows="2" placeholder="如：插头有水迹、曾清码、断电重启后复现"></textarea>
+      </div>
+    </div>
+
+    <div class="drawer-foot">
+      <button class="btn btn-line btn-sm" id="drawerCancelBtn" type="button">取消</button>
+      <button class="btn btn-primary btn-sm" id="drawerSaveBtn" type="button">保存并返回拓扑</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 案例详情弹层 ============ -->
+<div class="modal hidden" id="caseModal">
+  <div class="modal-mask" data-close="1"></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <div>
+        <p class="modal-kicker" id="modalKicker"></p>
+        <h2 id="modalTitle">案例</h2>
+      </div>
+      <button class="icon-btn" id="modalCloseBtn" type="button" aria-label="关闭">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot">
+      <button class="btn btn-line btn-sm" id="modalSpeakBtn" type="button">语音播报步骤</button>
+      <button class="btn btn-primary btn-sm" id="modalCloseBtn2" type="button">关闭</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="app.js?v=20261224c"></script>
+</body>
+</html>
