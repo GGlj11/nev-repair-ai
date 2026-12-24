@@ -676,7 +676,9 @@ function filledRows(node) {
 }
 
 /* ---------------- 现场状态本地记忆（刷新后不回落预置故障状态） ---------------- */
-var TOPO_STORE_KEY = "nev.topology.v1";
+var TOPO_STORE_KEY = "nev.topology.v2";
+var TOPO_STORE_LEGACY_KEY = "nev.topology.v1";
+var LEGACY_VCU_NAMES = ["加速踏板开度", "请求扭矩", "实际扭矩"];
 var topoStoreTimer = null;
 
 function saveTopoState() {
@@ -716,11 +718,28 @@ function saveTopoStateSoon() {
 
 function restoreTopoState() {
   var raw = null;
-  try { raw = localStorage.getItem(TOPO_STORE_KEY); } catch (err) { return false; }
+  var migrated = false;
+  try {
+    raw = localStorage.getItem(TOPO_STORE_KEY);
+    if (!raw) {
+      raw = localStorage.getItem(TOPO_STORE_LEGACY_KEY);
+      migrated = !!raw;
+    }
+  } catch (err) { return false; }
   if (!raw) return false;
   var saved = null;
   try { saved = JSON.parse(raw); } catch (err) { return false; }
   if (!saved || !Array.isArray(saved.nodes) || !saved.nodes.length) return false;
+
+  // 旧版 VCU 7 项示例：清空该模块数据流，打开时自动载入新版 38 项
+  saved.nodes.forEach(function (item) {
+    if (!item || String(item.name || "").toUpperCase() !== "VCU") return;
+    if (!Array.isArray(item.dataFlow)) return;
+    var legacy = item.dataFlow.some(function (row) {
+      return row && LEGACY_VCU_NAMES.indexOf(String(row.name || "").trim()) >= 0;
+    });
+    if (legacy) item.dataFlow = [];
+  });
 
   var map = {};
   saved.nodes.forEach(function (item) {
@@ -748,6 +767,8 @@ function restoreTopoState() {
   state.importedFlows = Array.isArray(saved.importedFlows) ? saved.importedFlows : [];
   renderManualFlows();
   updateImportMeta("本地记忆");
+
+  if (migrated) saveTopoState();
 
   return restored > 0;
 }
@@ -976,6 +997,23 @@ function openNodeDrawer(id) {
     ? "参考参数：" + names.join(" / ") + "。可增删任意行，没数值的行不会提交。"
     : "可自由填写任意参数名与数值。";
 
+  // 打开即自动载入当前工况的完整参考数据流（无数据或旧版 VCU 7 项时）
+  var hasRows = topo.drawer.dataFlow.some(function (row) {
+    return row && String(row.value == null ? "" : row.value).trim() !== "";
+  });
+  var legacyVcu = found.node.name.toUpperCase() === "VCU" && topo.drawer.dataFlow.some(function (row) {
+    return row && LEGACY_VCU_NAMES.indexOf(String(row.name || "").trim()) >= 0;
+  });
+  if (!hasRows || legacyVcu) {
+    var preset = scenarioOf(found.node.name, topo.drawer.chargeMode) ||
+      topo.samples[found.node.name] || templateOf(found.node.name);
+    if (preset && preset.length) {
+      found.node.dataFlow = cloneJson(preset);
+      topo.drawer.dataFlow = cloneJson(preset);
+      saveTopoState();
+    }
+  }
+
   renderStatusPicker();
   renderChargeModePicker();
   renderFlowRows();
@@ -1134,13 +1172,7 @@ function renderChargeModePicker() {
   });
   var tip = $("#drawerFlowTip");
   if (tip) {
-    var names = templateOf(topo.drawer.name).map(function (row) { return row.name; }).filter(Boolean);
-    tip.textContent = "当前工况：" + chargeModeLabel(mode) + "。" +
-      (names.length
-        ? (names.length > 8
-          ? "共 " + names.length + " 项参考参数，点“载入示例”即可载入正常值。"
-          : "参考参数：" + names.join(" / ") + "。可增删任意行，没数值的行不会提交。")
-        : "可自由填写任意参数名与数值。");
+    tip.textContent = "当前工况：" + chargeModeLabel(mode) + "。已自动载入当前工况完整参考数据流，可直接修改数值。";
   }
 }
 
@@ -2555,30 +2587,19 @@ function bindEvents() {
   $("#chargeModePicker").addEventListener("click", function (event) {
     var btn = event.target.closest(".charge-opt");
     if (!btn || !topo.drawer) return;
-    topo.drawer.chargeMode = btn.getAttribute("data-mode") || "unplugged";
-    renderChargeModePicker();
-  });
+    var mode = btn.getAttribute("data-mode") || "unplugged";
+    if (mode === topo.drawer.chargeMode) return;
+    topo.drawer.chargeMode = mode;
 
-  $("#btnLoadNodeSample").addEventListener("click", function () {
-    if (!topo.drawer) return;
-    var mode = topo.drawer.chargeMode || "unplugged";
-    var scenario = scenarioOf(topo.drawer.name, mode);
-    var hasFilled = topo.drawer.dataFlow.some(function (row) {
-      return row && String(row.value == null ? "" : row.value).trim() !== "";
-    });
-    if (hasFilled && !window.confirm("当前表格已有数据，是否用“" + chargeModeLabel(mode) + "”的示例覆盖？")) {
-      return;
+    var rows = scenarioOf(topo.drawer.name, mode);
+    if (rows) {
+      topo.drawer.dataFlow = cloneJson(rows);
+      topo.drawer.analysis = null;
+      renderFlowRows();
+      renderModuleAnalysis();
+      toast("已切换为“" + chargeModeLabel(mode) + "”，整套载入该工况正常数据");
     }
-    var sample = topo.samples[topo.drawer.name];
-    var source = scenario || (sample && sample.length ? sample : templateOf(topo.drawer.name));
-    topo.drawer.dataFlow = cloneJson(source);
-    renderFlowRows();
-    toast(scenario
-      ? "已按“" + chargeModeLabel(mode) + "”载入正常参考值，正在分析当前模块"
-      : (sample && sample.length
-        ? "该模块按默认正常参考值载入，正在分析当前模块"
-        : "已填入参考参数名，请填写数值"));
-    runModuleAnalysis();
+    renderChargeModePicker();
   });
 
   $("#btnReanalyzeModule").addEventListener("click", runModuleAnalysis);
