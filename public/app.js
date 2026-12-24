@@ -1420,7 +1420,7 @@ function renderManualFlows() {
     return '<div class="flow-row" data-row="' + index + '">' +
       '<input data-field="module" value="' + escapeHtml(row.module) + '" placeholder="OBC" />' +
       '<input data-field="name" value="' + escapeHtml(row.name) + '" placeholder="CP 电压" />' +
-      '<input data-field="value" value="' + escapeHtml(row.value) + '" placeholder="6.0" />' +
+      '<input data-field="value" value="' + escapeHtml(row.value == null ? "" : row.value) + '" placeholder="请输入" />' +
       '<input data-field="unit" value="' + escapeHtml(row.unit) + '" placeholder="V" />' +
       '<input data-field="range" value="' + escapeHtml(row.range || "") + '" placeholder="约 6V" />' +
       '<input data-field="note" value="' + escapeHtml(row.note) + '" placeholder="备注" />' +
@@ -1449,6 +1449,208 @@ function generateFlowRowsFromSuggestions() {
   });
   renderManualFlows();
   toast(added ? "已按建议生成 " + added + " 行，只需填数值" : "建议清单里没有可用参数");
+}
+
+/* ---------------- 数据储存：建议数据流模板 ---------------- */
+var FLOW_TEMPLATE_KEY = "nev.flowTemplates.v1";
+
+function loadFlowTemplates() {
+  try {
+    var raw = localStorage.getItem(FLOW_TEMPLATE_KEY);
+    var list = raw ? JSON.parse(raw) : [];
+    return Array.isArray(list) ? list : [];
+  } catch (err) {
+    return [];
+  }
+}
+
+function persistFlowTemplates(list) {
+  try {
+    localStorage.setItem(FLOW_TEMPLATE_KEY, JSON.stringify(list));
+    return true;
+  } catch (err) {
+    toast("保存失败：本地存储不可用或已满");
+    return false;
+  }
+}
+
+function templateRowsFromSuggestions(groups) {
+  var rows = [];
+  (groups || []).forEach(function (group) {
+    (group.items || []).forEach(function (item) {
+      var name = item.name || item.param || "";
+      if (!name) return;
+      rows.push({
+        module: group.module || "",
+        name: name,
+        unit: item.unit || "",
+        range: item.normalRange || "",
+        note: "",
+        value: ""
+      });
+    });
+  });
+  return rows;
+}
+
+function flowTemplateSignature(rows) {
+  return (rows || []).map(function (row) { return row.module + "|" + row.name; }).join(";");
+}
+
+function flowTemplateStamp() {
+  var d = new Date();
+  function pad(n) { return n < 10 ? "0" + n : "" + n; }
+  return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + " " +
+    pad(d.getHours()) + ":" + pad(d.getMinutes());
+}
+
+function currentVehicleLabel() {
+  var v = readVehicleInputs();
+  return (v.name || "").trim() || "未命名车型";
+}
+
+function autoTemplateName() {
+  return currentVehicleLabel() + "-初次诊断建议数据流-" + flowTemplateStamp();
+}
+
+function saveFlowTemplate(customName, silent) {
+  var rows = state.manualFlows.length
+    ? state.manualFlows.map(function (row) {
+      return {
+        module: row.module || "",
+        name: row.name || "",
+        unit: row.unit || "",
+        range: row.range || "",
+        note: row.note || "",
+        value: ""
+      };
+    })
+    : templateRowsFromSuggestions(state.suggestions);
+  rows = rows.filter(function (row) { return row.name; });
+  if (!rows.length) {
+    if (!silent) toast("还没有可保存的参数行，先生成或手动添加数据流");
+    return null;
+  }
+  var list = loadFlowTemplates();
+  var name = (customName || "").trim() || autoTemplateName();
+  var template = {
+    id: "tpl_" + Date.now(),
+    name: name,
+    vehicle: currentVehicleLabel(),
+    condition: ($("#topoSymptom") ? $("#topoSymptom").value.trim() : ""),
+    rows: rows,
+    createdAt: flowTemplateStamp(),
+    updatedAt: flowTemplateStamp()
+  };
+  list.unshift(template);
+  if (!persistFlowTemplates(list)) return null;
+  renderFlowTemplateSelect(template.id);
+  if (!silent) toast("已保存到数据储存：" + name + "（" + rows.length + " 项参数）");
+  return template;
+}
+
+function maybeAutoSaveFlowTemplate(groups) {
+  var rows = templateRowsFromSuggestions(groups);
+  if (!rows.length) return;
+  var sig = flowTemplateSignature(rows);
+  var exists = loadFlowTemplates().some(function (item) {
+    return flowTemplateSignature(item.rows) === sig;
+  });
+  if (exists) return;
+  saveFlowTemplate("", true);
+  renderFlowTemplateSelect();
+  toast("建议参数已自动存入数据储存，可随时直接调配");
+}
+
+function renderFlowTemplateSelect(selectId) {
+  var sel = $("#flowTemplateSelect");
+  if (!sel) return;
+  var list = loadFlowTemplates();
+  var keep = selectId || sel.value;
+  sel.innerHTML = '<option value="">选择已保存的数据流模板…</option>' + list.map(function (item) {
+    return '<option value="' + escapeHtml(item.id) + '">' + escapeHtml(item.name) +
+      "（" + (item.rows || []).length + " 项）</option>";
+  }).join("");
+  if (keep && list.some(function (item) { return item.id === keep; })) sel.value = keep;
+  var tip = $("#flowStoreTip");
+  if (tip) tip.textContent = list.length
+    ? "已保存 " + list.length + " 份模板，可直接调配，无需再次请求 AI"
+    : "保存后刷新页面也不会丢，可直接调配，无需再次请求 AI";
+}
+
+function selectedFlowTemplate() {
+  var sel = $("#flowTemplateSelect");
+  if (!sel || !sel.value) {
+    toast("请先在下拉框选择一个已保存的模板");
+    return null;
+  }
+  var hit = loadFlowTemplates().filter(function (item) { return item.id === sel.value; })[0];
+  if (!hit) toast("该模板已不存在，请刷新列表");
+  return hit || null;
+}
+
+function applySelectedFlowTemplate() {
+  var tpl = selectedFlowTemplate();
+  if (!tpl) return;
+  var existKeys = {};
+  state.manualFlows.forEach(function (row) {
+    existKeys[(row.module || "") + "|" + row.name] = true;
+  });
+  var added = 0;
+  (tpl.rows || []).forEach(function (row) {
+    if (!row.name) return;
+    var key = (row.module || "") + "|" + row.name;
+    if (existKeys[key]) return;
+    state.manualFlows.push(emptyManualRow(row.module, row.name, row.unit, row.note, row.range));
+    existKeys[key] = true;
+    added += 1;
+  });
+  renderManualFlows();
+  toast("已从储存调配 " + (tpl.rows || []).length + " 项参数" + (added < (tpl.rows || []).length ? "（已保留你填过的实测值）" : "") + "，请填写实测值");
+}
+
+function overwriteSelectedFlowTemplate() {
+  var tpl = selectedFlowTemplate();
+  if (!tpl) return;
+  var rows = state.manualFlows.filter(function (row) { return row.name; }).map(function (row) {
+    return {
+      module: row.module || "",
+      name: row.name || "",
+      unit: row.unit || "",
+      range: row.range || "",
+      note: row.note || "",
+      value: ""
+    };
+  });
+  if (!rows.length) {
+    toast("当前没有可覆盖的参数行");
+    return;
+  }
+  var list = loadFlowTemplates();
+  list.forEach(function (item) {
+    if (item.id !== tpl.id) return;
+    item.rows = rows;
+    item.updatedAt = flowTemplateStamp();
+  });
+  if (!persistFlowTemplates(list)) return;
+  renderFlowTemplateSelect(tpl.id);
+  toast("已覆盖更新模板：" + tpl.name + "（" + rows.length + " 项参数）");
+}
+
+function deleteSelectedFlowTemplate() {
+  var sel = $("#flowTemplateSelect");
+  if (!sel || !sel.value) {
+    toast("请先在下拉框选择一个已保存的模板");
+    return;
+  }
+  var list = loadFlowTemplates();
+  var hit = list.filter(function (item) { return item.id === sel.value; })[0];
+  if (!hit) return;
+  if (!window.confirm("确定删除模板「" + hit.name + "」吗？删除后无法恢复。")) return;
+  list = list.filter(function (item) { return item.id !== hit.id; });
+  if (!persistFlowTemplates(list)) return;
+  renderFlowTemplateSelect();
+  toast("已删除模板：" + hit.name);
 }
 
 function parseFlowText(text) {
@@ -1651,6 +1853,36 @@ function submitInitialDiagnosis() {
   });
 }
 
+var SUMMARY_MODULES = ["OBC", "VCU", "BMS"];
+
+// 初次诊断结果上方的简易摘要：按 OBC / VCU / BMS 各取 2~4 条重点
+function buildInitialSummary(groups) {
+  var cards = [];
+  SUMMARY_MODULES.forEach(function (mod) {
+    var hit = null;
+    (groups || []).forEach(function (group) {
+      if (hit) return;
+      if (String(group.module || "").toUpperCase().indexOf(mod) >= 0) hit = group;
+    });
+    if (!hit || !(hit.items || []).length) return;
+    cards.push({ module: mod, items: (hit.items || []).slice(0, 4) });
+  });
+  if (!cards.length) return "";
+  var html = '<section class="res-block"><h3>充电系统快速摘要（OBC / VCU / BMS）</h3><div class="summary-grid">';
+  cards.forEach(function (card) {
+    html += '<div class="summary-card summary-' + card.module.toLowerCase() + '">' +
+      '<p class="summary-title">' + card.module + "</p><ul>";
+    card.items.forEach(function (item) {
+      html += "<li>" + escapeHtml(item.name || "") +
+        (item.normalRange ? '<span class="summary-range">' + escapeHtml(item.normalRange) + "</span>" : "") +
+        "</li>";
+    });
+    html += "</ul></div>";
+  });
+  html += '</div><p class="summary-hint">先看这三块的重点参数，下面还有完整清单可逐项录入。</p></section>';
+  return html;
+}
+
 function renderInitialResult(data) {
   var box = $("#initialResultBody");
   var model = $("#initialModel");
@@ -1674,6 +1906,7 @@ function renderInitialResult(data) {
   }
 
   var groups = s.suggestedFlows || [];
+  html += buildInitialSummary(groups);
   if (groups.length) {
     html += '<section class="res-block"><h3>建议读取的数据流清单</h3>';
     groups.forEach(function (group) {
@@ -1687,6 +1920,7 @@ function renderInitialResult(data) {
     });
     html += "</section>";
     state.suggestions = groups;
+    maybeAutoSaveFlowTemplate(groups);
   } else {
     state.suggestions = [];
   }
@@ -2701,6 +2935,15 @@ function bindEvents() {
   $("#btnInitialDiagnose").addEventListener("click", submitInitialDiagnosis);
 
   $("#btnGenFlowRows").addEventListener("click", generateFlowRowsFromSuggestions);
+  $("#btnSaveFlowTemplate").addEventListener("click", function () {
+    var nameInput = $("#flowTemplateName");
+    var saved = saveFlowTemplate(nameInput ? nameInput.value.trim() : "", false);
+    if (saved && nameInput) nameInput.value = "";
+  });
+  $("#btnApplyFlowTemplate").addEventListener("click", applySelectedFlowTemplate);
+  $("#btnOverwriteFlowTemplate").addEventListener("click", overwriteSelectedFlowTemplate);
+  $("#btnDeleteFlowTemplate").addEventListener("click", deleteSelectedFlowTemplate);
+  renderFlowTemplateSelect();
   $("#btnAddFlowRow").addEventListener("click", function () {
     state.manualFlows.push(emptyManualRow("", "", "", ""));
     renderManualFlows();

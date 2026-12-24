@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#12161c" />
   <meta name="description" content="新能源汽车维修案例库与智能诊断辅助：比亚迪诊断仪拓扑图交互、数据流录入、AI 综合分析、高压安全清单。" />
   <title>新能源维修案例库 · 智能诊断助手</title>
-  <link rel="stylesheet" href="style.css?v=20261224m" />
+  <link rel="stylesheet" href="style.css?v=20261225a" />
 </head>
 <body>
 
@@ -223,6 +223,24 @@
           <button class="btn btn-line btn-sm" id="btnGenFlowRows" type="button">按初次 AI 建议生成输入行</button>
           <button class="btn btn-line btn-sm" id="btnAddFlowRow" type="button">＋ 手动加一行</button>
           <button class="btn btn-line btn-sm" id="btnClearManualFlows" type="button">清空手动数据流</button>
+        </div>
+        <div class="flow-store" id="flowStore">
+          <div class="flow-store-head">
+            <span class="flow-store-title">数据储存</span>
+            <span class="flow-store-tip" id="flowStoreTip">保存后刷新页面也不会丢，可直接调配，无需再次请求 AI</span>
+          </div>
+          <div class="flow-store-row">
+            <input type="text" id="flowTemplateName" class="flow-store-name" placeholder="模板名称（留空自动命名）" />
+            <button class="btn btn-line btn-sm" id="btnSaveFlowTemplate" type="button">保存当前建议数据流到储存</button>
+          </div>
+          <div class="flow-store-row">
+            <select id="flowTemplateSelect" class="flow-store-select">
+              <option value="">选择已保存的数据流模板…</option>
+            </select>
+            <button class="btn btn-line btn-sm" id="btnApplyFlowTemplate" type="button">调配</button>
+            <button class="btn btn-line btn-sm" id="btnOverwriteFlowTemplate" type="button">覆盖更新</button>
+            <button class="btn btn-line btn-sm" id="btnDeleteFlowTemplate" type="button">删除</button>
+          </div>
         </div>
         <div class="flow-rows" id="manualFlowRows"></div>
         <details class="paste-box">
@@ -635,6 +653,6 @@
 
 <div id="toast" class="toast"></div>
 
-<script src="app.js?v=20261224m"></script>
+<script src="app.js?v=20261225a"></script>
 </body>
 </html>

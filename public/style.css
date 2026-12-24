@@ -1473,3 +1473,28 @@ input, textarea, select { font-family: inherit; }
 .module-ai-list li { margin-bottom: 3px; }
 .module-ai-ref { margin-left: 6px; font-size: 11px; color: #8b95a5; }
 .module-ai-safety { margin: 10px 0 0; padding: 8px 10px; border-radius: 8px; font-size: 12px; line-height: 1.6; background: rgba(239,68,68,.12); color: #ffc2c2; }
+
+/* ---------------- 初次诊断摘要 + 数据储存 ---------------- */
+.summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 8px 0 4px; }
+.summary-card { background: var(--panel-2); border: 1px solid var(--line-soft); border-left: 3px solid var(--blue); border-radius: var(--radius-sm); padding: 10px 12px; }
+.summary-card.summary-vcu { border-left-color: var(--green); }
+.summary-card.summary-bms { border-left-color: var(--accent); }
+.summary-title { margin: 0 0 6px; font-size: 13px; font-weight: 700; letter-spacing: .5px; color: var(--text); }
+.summary-card ul { margin: 0; padding-left: 16px; display: grid; gap: 4px; color: var(--text-2); font-size: 13px; }
+.summary-card li { line-height: 1.45; }
+.summary-range { display: block; color: var(--text-3); font-size: 12px; }
+.summary-hint { margin: 8px 0 0; color: var(--text-3); font-size: 12px; }
+
+.flow-store { background: var(--panel-2); border: 1px solid var(--line-soft); border-radius: var(--radius-sm); padding: 10px 12px; margin: 8px 0 12px; display: grid; gap: 8px; }
+.flow-store-head { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; }
+.flow-store-title { font-size: 13px; font-weight: 700; color: var(--text); }
+.flow-store-tip { font-size: 12px; color: var(--text-3); }
+.flow-store-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.flow-store-name, .flow-store-select { flex: 1 1 220px; min-width: 0; height: 34px; padding: 0 10px; background: var(--bg-2); border: 1px solid var(--line); border-radius: 8px; color: var(--text); font-size: 13px; }
+.flow-store-select { flex: 1 1 260px; }
+.flow-store-name:focus, .flow-store-select:focus { outline: none; border-color: var(--accent); }
+
+@media (max-width: 720px) {
+  .summary-grid { grid-template-columns: 1fr; }
+  .flow-store-row .btn { flex: 1 1 auto; }
+}
